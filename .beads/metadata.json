@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "words_game_ara",
+  "project_id": "702cd3b6-6282-480b-9683-f816975aee98"
+}
