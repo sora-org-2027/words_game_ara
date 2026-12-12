@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>المقاطع النهائية</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #1a1208;
+        color: #f6e7c8;
+        max-width: 820px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      p.hint {
+        color: #c9b48b;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .clip {
+        display: grid;
+        grid-template-columns: 130px 1fr 200px;
+        gap: 14px;
+        align-items: center;
+        border: 1px solid #4a3a22;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin: 10px 0;
+        background: #241a0d;
+      }
+      .clip .tag {
+        color: #c9b48b;
+        font-size: 14px;
+      }
+      .clip .text {
+        font-size: 24px;
+        text-align: left;
+      }
+      audio {
+        width: 100%;
+        height: 34px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>المقاطع النهائية داخل اللعبة</h1>
+    <p class="hint">
+      هذه هي الملفات نفسها الموجودة في اللعبة الآن. استمع للكلمات الثلاث والعبارتين، وأخبرني إن كان
+      أي مقطع ما زال يحتاج إصلاحاً.
+    </p>
+    <div id="list"></div>
+    <script>
+      const CLIPS = [
+        { file: 'word_ghazal', tag: 'كلمة المستوى ١', text: 'غَزَال' },
+        { file: 'word_qird', tag: 'كلمة المستوى ٢', text: 'قِرْد' },
+        { file: 'word_kalb', tag: 'كلمة المستوى ٣', text: 'كَلْب' },
+        { file: 'phrase_well_done', tag: 'عند إكمال المستوى', text: 'أَحْسَنْت' },
+        { file: 'phrase_try_again', tag: 'عند الخطأ', text: 'حَاوِلْ مَرَّةً أُخْرَى' },
+      ];
+      const list = document.getElementById('list');
+      for (const clip of CLIPS) {
+        const row = document.createElement('div');
+        row.className = 'clip';
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = clip.tag;
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = `/public/assets/audio/voice/${clip.file}.mp3`;
+        const text = document.createElement('span');
+        text.className = 'text';
+        text.textContent = clip.text;
+        row.append(tag, audio, text);
+        list.append(row);
+      }
+    </script>
+  </body>
+</html>

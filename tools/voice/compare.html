@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>مقارنة الأصوات</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #1a1208;
+        color: #f6e7c8;
+        max-width: 980px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      p.hint {
+        color: #c9b48b;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .pair {
+        border: 1px solid #4a3a22;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin: 18px 0;
+        background: #241a0d;
+      }
+      .pair h2 {
+        font-size: 20px;
+        margin: 0 0 12px;
+      }
+      .clip {
+        display: grid;
+        grid-template-columns: 150px 1fr 200px;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-top: 1px dashed #4a3a22;
+      }
+      .clip:first-of-type {
+        border-top: none;
+      }
+      .label {
+        color: #c9b48b;
+        font-size: 14px;
+      }
+      audio {
+        width: 100%;
+        height: 34px;
+      }
+      .text {
+        font-size: 22px;
+        text-align: left;
+      }
+      .text small {
+        display: block;
+        color: #8a7554;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>مقارنة الأصوات: محركان، نصان</h1>
+    <p class="hint">
+      أربعة أسطر لكل مقطع. الأول والثاني بمحرك SILMA (الصوت نفسه المستخدم حتى الآن)، والثالث والرابع
+      بمحرك Piper بصوت أردني (kareem). «مشكّل» يعني أن الحركات مكتوبة يدوياً؛ «عادي» يعني أن المحرك
+      يضيفها بنفسه. أخبرني أي سطر من الأربعة هو الأنطق، وهل نعتمده لكل المقاطع.
+    </p>
+    <div id="list"></div>
+    <script>
+      const CLIPS = [
+        { file: 'letter_ghain', label: 'حرف غ', bare: 'غين', vocalized: 'غَيْن' },
+        { file: 'letter_qaf', label: 'حرف ق', bare: 'قاف', vocalized: 'قَاف' },
+        { file: 'word_ghazal', label: 'كلمة غزال', bare: 'غزال', vocalized: 'غَزَال' },
+        { file: 'phrase_well_done', label: 'عبارة أحسنت', bare: 'أحسنت', vocalized: 'أَحْسَنْت' },
+        {
+          file: 'phrase_try_again',
+          label: 'عبارة حاول مرة أخرى',
+          bare: 'حاول مرة أخرى',
+          vocalized: 'حَاوِلْ مَرَّةً أُخْرَى',
+        },
+      ];
+      const SOURCES = [
+        { engine: 'SILMA', form: 'vocalized', base: '/tools/voice/tashkeel', tag: 'SILMA — مشكّل' },
+        { engine: 'SILMA', form: 'bare', base: '/tools/voice/tashkeel', tag: 'SILMA — عادي' },
+        { engine: 'Piper', form: 'vocalized', base: '/tools/voice/piper-out', tag: 'Piper — مشكّل' },
+        { engine: 'Piper', form: 'bare', base: '/tools/voice/piper-out', tag: 'Piper — عادي' },
+      ];
+      const list = document.getElementById('list');
+      for (const clip of CLIPS) {
+        const pair = document.createElement('div');
+        pair.className = 'pair';
+        const title = document.createElement('h2');
+        title.textContent = clip.label;
+        pair.append(title);
+        for (const source of SOURCES) {
+          const row = document.createElement('div');
+          row.className = 'clip';
+          const label = document.createElement('span');
+          label.className = 'label';
+          label.textContent = source.tag;
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.preload = 'none';
+          audio.src = `${source.base}/${source.form}/${clip.file}.mp3`;
+          const textEl = document.createElement('span');
+          textEl.className = 'text';
+          textEl.textContent = source.form === 'bare' ? clip.bare : clip.vocalized;
+          const note = document.createElement('small');
+          note.textContent = source.engine === 'Piper' ? 'صوت أردني' : 'صوت المرجع الحالي';
+          textEl.append(note);
+          row.append(label, audio, textEl);
+          pair.append(row);
+        }
+        list.append(pair);
+      }
+    </script>
+  </body>
+</html>
