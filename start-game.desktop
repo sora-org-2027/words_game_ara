@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Sora Game 1
+Name[ar]=لعبة أسماء الحيوانات
+Comment=Start the server and open the game with sound allowed
+Comment[ar]=تشغيل اللعبة مع السماح بالصوت
+Exec=sh -c "cd \\"\\$(dirname \\"\\$1\\")\\" && exec ./start-game.sh" sh %k
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true
