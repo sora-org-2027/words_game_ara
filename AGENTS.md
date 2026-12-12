@@ -126,3 +126,9 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/SYNC_CONCEPTS.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
+
+## Local development notes
+
+- Run the game with `npm run serve` (tools/serve.py). It sends Cache-Control no-store so a reload always runs the latest code.
+- If the browser appears to run old code, the service worker and cache are not the only suspects: this project has none. Cache entries from an earlier server without cache headers can survive. Open the page on a fresh port (a different origin has an empty cache) before debugging code that seems unchanged.
+- The launcher must start the browser with autoplay allowed (Chrome/Edge/Brave: --autoplay-policy=no-user-gesture-required; Firefox: profile pref media.autoplay.default=0). The game has no clicks, so browser autoplay policy would otherwise keep the sound silent forever.

@@ -1,0 +1,103 @@
+# Journal
+
+## 2026-12-12 -- Clean artwork, voice and launcher
+
+### What was done
+- Replaced the watermarked artwork with the client's clean design: three level scenes composed from the clean background, the animal and the word board; clean leaf image; per-letter word boxes from the PDF drive the progress highlight; no watermarked file remains
+- Built the final voice set: 18 clips (13 letter names, 3 words, 2 phrases) in `public/assets/audio/voice`, generated from hand-written harakat with the model's auto-tashkeel disabled
+- Found and fixed the real pronunciation bug: SILMA applies its own tashkeel whenever the text has fewer than three harakat, which re-vocalized short names and changed their vowels; that path also speeds speech up 1.3x
+- Letter names ship without the article after listening tests; the word `قرد` was regenerated with a different seed after several takes, chosen by ear
+- Added `src/audio.js`: decodes the clips into memory and synthesizes six effects with WebAudio (catch, correct, wrong, level, game over, final); wired the triggers in `src/main.js`
+- Added `tests/audio.test.js`: every letter of every level has a clip, every shipped clip exists on disk; 45 tests pass
+- Built the double-click launchers `start-game.sh` and `start-game.bat` with autoplay flags, plus README notes and voice credit
+- Comparison pages for listening tests live in `tools/voice/` (compare.html, letters.html, final-check.html, qird.html)
+
+### Interface changes made
+- New module `src/audio.js` exporting `AudioBus`, `VOICE_CLIPS`, `LETTER_VOICE`, `WORD_VOICE`
+- Test probe now reports `audioClips` (number of decoded clips)
+
+### What I struggled with / broke
+- The first clean-art attempt blurred the baked leaves with patches; replaced by composing from the clean background image, which has no leaves
+- Assumed manual harakat would always survive; the three-mark threshold proved otherwise
+- `import.meta.glob` needed a `@ts-expect-error` line; adding `@types/node` instead dragged a broken JS dependency into the typecheck and was reverted
+
+### Test status
+
+```
+Tests  45 passed (45)
+lint, typecheck and format clean
+```
+
+### Handoff to next agent
+
+- Voice and launcher are built; both need the developer's real test (double-click with sound, hand in front of the camera)
+- The launcher `.bat` has never run on Windows; check it on the deck laptop
+- Do not commit or push without the developer's permission
+
+
+## 2026-12-11 -- Design rework after first play test
+
+### What was done
+- Read the full design document with the developer and captured the real flow: splash, instructions, calibration, menu, play, score and celebration
+- Merged the developer's feedback file into the plan; feedback moved to history/feedback.md
+- Scoring and hearts agreed: five hearts per level, 5 points for a first-try letter, 1 point otherwise, one heart lost per wrong catch, game over with repeat or quit
+- Gesture model agreed: open hand moves a steady glove cursor, closing the hand catches, catch only
+- Tracker reworked: new issues for input, setup, menu, play, score, artwork check and polish; dependencies wired
+- Gesture-only input built and verified with the hidden test driver: steady palm-following glove cursor, catch gesture, one catch per close-open cycle, menu to level map to letter collected working end to end; 15 tests passing
+- Glove reworked after developer feedback: extended-finger detection (no hand-size assumptions), thresholds measured by calibration, reopen hysteresis, glove resets to open when the hand leaves the frame
+- Instructions and calibration screens built and verified end to end: Arabic steps, open-hand hold, four-star reach calibration, fist hold, open-hand confirmation; results applied to input; 30 tests passing
+- Splash and levels menu built: game splash before the instructions, six numbered levels with the first three open and padlocks on 4 to 6; catching an open level starts it; verified end to end
+- Score, hearts and ending built: five hearts per level, 5 points for a first-try letter and 1 otherwise, one heart per wrong catch, game over with repeat or quit, automatic next level, final screen with the score and a celebration; levels menu alignment corrected; 37 tests passing
+- Play screen rebuilt: falling leaves that return at the top, hover highlight, catch against the next letter, flying leaf and shake feedback, wooden word board with right-to-left slots, score and hearts, pause button and auto-pause on hand loss, quit with confirmation; verified in the browser; 41 tests passing
+- Client supplied the design without the Canva watermark: all watermarked assets were replaced with her clean artwork. Level scenes are composed from the clean background, the animal and the word board; the word progress highlight uses the exact per-letter boxes from the design; the falling leaves use the clean leaf image
+- Signed contract from the client found in the project folder (عقد عمل-حسام الرقاد - موقع.pdf)
+- Dev server added (tools/serve.py) with no-store headers after a stale-cache incident; autoplay policy identified as a launcher requirement
+
+### Interface changes made
+- None
+
+### What I struggled with / broke
+- The first scenes and input were built from text positions instead of the design flow; both are being replaced
+- The feedback file initially saved to the repository root instead of history/
+
+### Test status
+- Last full run: 11 tests passing, lint, typecheck and format clean
+
+### Handoff to next agent
+- Start with the gesture-only input issue (words_game_ara-hja): steady glove cursor, catching and the hidden test switch
+- Then instructions and calibration, splash and menu, play screen, score and hearts
+- Check the developer's editable Canva copy for the watermark before artwork work
+- Do not commit or push without the developer's permission
+
+## 2026-12-10 -- Sprint 1 kickoff: repository preparation
+
+### What was done
+- Session moved into the words_game_ara repository
+- Task tracker initialized (bd)
+- Sprint plan copied into history/sora-sprint-1-plan.md
+- This journal started
+- Cross-sprint notes created in the shared plan folder
+- Portfolio permission document generated as a plain DOCX (docs/) with a verified PDF preview
+- Project tooling set up: package.json (Vitest, ESLint, Prettier), jsconfig for the global type checker, Cairo font and MediaPipe files vendored; tests, lint, typecheck and format all green
+- Artwork extracted from the design PDF: 185 files deduplicated to 35 unique images, with a page-mapped inventory
+- Game core built: three levels as data, validation tests and the state machine; 11 tests passing
+- Voice model installed (CPU torch build) and 14 sample clips generated to tools/voice/samples/mp3: nine letter names, three animal words, two phrases; awaiting the developer's listening approval
+- Hand tracking input built: MediaPipe Hand Landmarker with hold and pinch gestures, cursor, graceful fallback and camera status indicator; verified in the browser without a camera; live hand test pending
+- README expanded with run and development instructions
+
+### Interface changes made
+- None
+
+### What I struggled with / broke
+- bd init took longer than expected and moved to the background; awaiting completion
+
+### Test status
+- No code yet
+
+### Handoff to next agent
+- Battery stop: the tree is green (tests 11 passing, lint, typecheck, format all clean).
+- Next: (1) user reviews the screenshots in ~/.firefox-mcp/output/sora-*.png and the DOCX preview; (2) finish the input task by testing hand tracking in a real browser with a camera (code is written and wired, untested live); (3) voice install may have completed in the background, then run tools/voice sample generation; (4) then audio, testing, and the wall tasks.
+- Rerun the voice install if it failed: UV_HTTP_TIMEOUT=900 uv pip install --python tools/voice/.venv/bin/python silma-tts
+- A local static server on port 4173 (python3 -m http.server, started from the repo root) may still be running.
+- Known bd issue: use SHORT issue ids after several writes; verify each write
+- Do not commit or push without the developer's explicit permission
