@@ -10,6 +10,8 @@
 - Added `src/audio.js`: decodes the clips into memory and synthesizes six effects with WebAudio (catch, correct, wrong, level, game over, final); wired the triggers in `src/main.js`
 - Added `tests/audio.test.js`: every letter of every level has a clip, every shipped clip exists on disk; 45 tests pass
 - Built the double-click launchers `start-game.sh` and `start-game.bat` with autoplay flags, plus README notes and voice credit
+- Added `start-game.desktop` after the developer found that GNOME Files opens a `.sh` as text on double-click; the desktop entry is trusted and runs from any folder
+- Real-hand test on the developer's Pop!_OS laptop passed: all screens and gestures work
 - Comparison pages for listening tests live in `tools/voice/` (compare.html, letters.html, final-check.html, qird.html)
 
 ### Interface changes made
