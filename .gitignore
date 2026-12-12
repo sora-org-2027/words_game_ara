@@ -1,6 +1,20 @@
+node_modules
+coverage
+dist/
+.vite/
+tools/voice/.venv/
+tools/voice/samples/
+tools/voice/variants/
+tools/voice/tashkeel/
+.browser-profile/
 
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
 .beads-credential-key
 .beads/proxieddb/
+tools/voice/piper/
+tools/voice/piper-out/
+tools/voice/letters/
+tools/voice/qird/
+tools/voice/ref/

@@ -1,0 +1,30 @@
+:root {
+  color-scheme: dark;
+}
+
+@font-face {
+  font-family: 'Cairo';
+  src: url('public/assets/fonts/Cairo.ttf') format('truetype');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #123;
+}
+
+#game {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+#stage {
+  display: block;
+  max-width: 100vw;
+  max-height: 100vh;
+}

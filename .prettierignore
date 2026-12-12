@@ -1,0 +1,16 @@
+node_modules
+public
+coverage
+history
+docs
+journal.md
+CLAUDE.md
+AGENTS.md
+package-lock.json
+.beads
+.claude
+.codex
+.agents
+.git
+tools/voice/.venv
+tools/voice/samples
