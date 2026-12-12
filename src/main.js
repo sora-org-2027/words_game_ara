@@ -1,0 +1,263 @@
+/**
+ * Game 1: Arabic animal words.
+ * Entry point: loads the artwork, starts the camera input, draws the
+ * scenes and routes catch gestures to the current scene.
+ *
+ * Input is camera only. A hidden test driver activates when the page
+ * address carries the test marker.
+ */
+
+import { ART } from './assets.js';
+import { AudioBus, VOICE_CLIPS } from './audio.js';
+import {
+  GameState,
+  completeLevel,
+  createGame,
+  pauseGame,
+  pickLetter,
+  quitLevel,
+  quitToMenu,
+  repeatLevel,
+  resumeGame,
+  startLevel,
+} from './core/state.js';
+import { InputController } from './input/controller.js';
+import { installTestDriver } from './input/testDriver.js';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from './render/draw.js';
+import { drawGlove } from './render/cursor.js';
+import { loadImages } from './render/loader.js';
+import { calibrationScene } from './scenes/calibration.js';
+import { finalScene } from './scenes/final.js';
+import { instructionsScene } from './scenes/instructions.js';
+import { levelsMenuScene } from './scenes/levelsMenu.js';
+import { playScene } from './scenes/play.js';
+import { splashScene } from './scenes/splash.js';
+
+async function boot() {
+  const canvas = document.querySelector('#stage');
+  if (!(canvas instanceof HTMLCanvasElement)) {
+    throw new Error('Missing #stage canvas');
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas 2D context unavailable');
+  }
+
+  const fit = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  window.addEventListener('resize', fit);
+  fit();
+
+  const scaleCanvas = () => {
+    const scale = Math.min(canvas.width / DESIGN_WIDTH, canvas.height / DESIGN_HEIGHT);
+    const offX = (canvas.width - DESIGN_WIDTH * scale) / 2;
+    const offY = (canvas.height - DESIGN_HEIGHT * scale) / 2;
+    ctx.setTransform(scale, 0, 0, scale, offX, offY);
+  };
+
+  const drawLoading = () => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#123';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    scaleCanvas();
+    drawText(ctx, 'جارٍ التحميل...', DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2, 48, '#fff');
+  };
+  drawLoading();
+
+  const testMode = new URLSearchParams(window.location.search).has('test');
+  const audio = new AudioBus();
+  const [assets] = await Promise.all([loadImages(ART), audio.init(VOICE_CLIPS)]);
+  const game = createGame();
+  const input = new InputController(testMode ? installTestDriver() : null);
+
+  if (testMode) {
+    /** @type {{ __testProbe?: () => object }} */ (window).__testProbe = () => ({
+      state: game.state,
+      level: game.currentLevel,
+      collected: [...game.collectedLetters],
+      unlocked: game.unlockedLevels,
+      hearts: game.hearts,
+      score: game.score,
+      camera: input.calibration,
+      phase: calibrationScene.phase,
+      audioClips: audio.voice.size,
+      leaves: playScene.leaves.map((leaf) => ({
+        letter: leaf.letter,
+        x: leaf.x + 58,
+        y: leaf.y + 85,
+      })),
+    });
+  }
+
+  await input.start();
+  await document.fonts.load('700 44px Cairo');
+  await document.fonts.load('700 84px Cairo');
+  let lastCursorAt = 0;
+
+  /**
+   * Route a catch at the given position to the current scene.
+   * @param {number} x
+   * @param {number} y
+   * @param {number} now
+   */
+  const handleCatch = (x, y, now) => {
+    if (game.state === GameState.MENU) {
+      const level = levelsMenuScene.hit(x, y, game);
+      if (level !== null) {
+        playScene.reset();
+        startLevel(game, level);
+        audio.playWord(level);
+      }
+      return;
+    }
+    if (game.state === GameState.LEVEL_COMPLETE) {
+      completeLevel(game);
+      playScene.reset();
+      const nextState = /** @type {string} */ (game.state);
+      if (nextState === GameState.PLAYING) {
+        audio.playWord(game.currentLevel);
+      } else if (nextState === GameState.FINAL) {
+        audio.playEffect('final');
+      }
+      return;
+    }
+    if (game.state === GameState.GAME_OVER) {
+      const option = playScene.hitPaused(x, y);
+      if (option === 'resume') {
+        repeatLevel(game);
+        playScene.reset();
+        audio.playWord(game.currentLevel);
+      } else if (option === 'quit') {
+        quitToMenu(game);
+        playScene.reset();
+      }
+      return;
+    }
+    if (game.state === GameState.PAUSED) {
+      const choice = playScene.hitPaused(x, y);
+      if (choice === 'resume') {
+        playScene.confirmQuit = false;
+        resumeGame(game);
+      } else if (choice === 'quit') {
+        playScene.confirmQuit = true;
+      } else if (choice === 'confirm-yes') {
+        quitLevel(game);
+        playScene.reset();
+      } else if (choice === 'confirm-no') {
+        playScene.confirmQuit = false;
+      }
+      return;
+    }
+    if (game.state === GameState.FINAL) {
+      if (finalScene.hit(x, y)) {
+        game.state = GameState.MENU;
+      }
+      return;
+    }
+    if (playScene.hitPauseButton(x, y)) {
+      pauseGame(game);
+      return;
+    }
+    const leaf = playScene.leafAt(x, y);
+    if (leaf) {
+      const result = pickLetter(game, leaf.letter);
+      if (result.correct) {
+        audio.playEffect('catch');
+        audio.playLetter(leaf.letter);
+        playScene.onCorrect(leaf.letter, leaf.x, leaf.y, now);
+        if (result.done) {
+          audio.playEffect('level');
+          audio.playPhrase('well_done');
+        }
+      } else if (result.reason === 'wrong-order') {
+        audio.playEffect('wrong');
+        audio.playPhrase('try_again');
+        playScene.onWrong(leaf.letter, now);
+      }
+    }
+  };
+
+  /**
+   * Render loop.
+   * @param {number} now
+   */
+  const loop = (now) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    scaleCanvas();
+
+    input.update(now);
+    const cursor = input.getCursor();
+
+    if (game.state === GameState.SPLASH) {
+      if (splashScene.started === 0) {
+        splashScene.reset(now);
+      }
+      splashScene.draw(ctx, assets);
+      if (splashScene.update(now)) {
+        instructionsScene.reset();
+        game.state = GameState.INSTRUCTIONS;
+      }
+    } else if (game.state === GameState.INSTRUCTIONS) {
+      instructionsScene.draw(ctx, assets);
+      if (instructionsScene.update(input, now)) {
+        calibrationScene.reset();
+        game.state = GameState.CALIBRATION;
+      }
+    } else if (game.state === GameState.CALIBRATION) {
+      calibrationScene.draw(ctx, assets, now);
+      if (calibrationScene.update(input, now) && calibrationScene.result) {
+        input.applyCalibration(calibrationScene.result);
+        game.state = GameState.MENU;
+      }
+    } else if (game.state === GameState.MENU) {
+      levelsMenuScene.draw(ctx, assets, game, cursor);
+    } else if (game.state === GameState.FINAL) {
+      finalScene.draw(ctx, assets, game, now);
+    } else {
+      playScene.update(now, game);
+      playScene.draw(ctx, assets, game, cursor, now);
+      if (input.cameraStarted() && !input.cameraAvailable()) {
+        ctx.fillStyle = 'rgba(20,20,20,0.5)';
+        ctx.beginPath();
+        ctx.roundRect(DESIGN_WIDTH - 250, DESIGN_HEIGHT - 70, 235, 40, 20);
+        ctx.fill();
+        drawText(ctx, 'الكاميرا غير متاحة', DESIGN_WIDTH - 132, DESIGN_HEIGHT - 50, 22, '#fff');
+      }
+    }
+
+    if (cursor) {
+      lastCursorAt = now;
+    } else if (game.state === GameState.PLAYING && now - lastCursorAt > 1500) {
+      pauseGame(game);
+    }
+
+    if (cursor) {
+      drawGlove(ctx, cursor.x, cursor.y, input.isHandOpen());
+      if (input.consumeCatch()) {
+        handleCatch(cursor.x, cursor.y, now);
+      }
+    }
+
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+boot().catch((error) => {
+  const canvas = document.querySelector('#stage');
+  if (canvas instanceof HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#300';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#fff';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(`خطأ: ${error.message}`, 20, 40);
+    }
+  }
+  throw error;
+});
