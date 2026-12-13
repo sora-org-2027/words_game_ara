@@ -7,8 +7,10 @@
 - Rewrote the local history before the first push so the client document never enters the remote; verified no `docs/` path remains in any commit
 - The developer made the repository public for Netlify; removed the client name from the public plan before the first push
 - Added the Netlify build (`tools/build-site.mjs` + `netlify.toml`): only runtime files go to `dist`, with camera permission and security headers; the built site was served standalone and passed the test probe with all 18 clips
-- Confirmed the web real-hand test passed on Pop!_OS; the mobile test waits on a deployed HTTPS link
-- Verified the remote repository is private at first, then public after the developer's change
+- Deployed to Netlify at https://words-game-ara.netlify.app/; a full live three-level run passed (18 clips, final score 50), the security headers are present, and tests/tools/package files return 404
+- Pushed the repository to GitHub over SSH port 443 (port 22 is blocked on this network) and rebased onto the remote initial README; `main` is in sync
+- Phone calibration passed on the Honor 200; portrait is too small, landscape is readable
+- Open decisions: the Netlify free-plan badge, sound on the deployed link (browser autoplay), and whether mobile gameplay is in scope
 
 ### Interface changes made
 - None
@@ -25,9 +27,11 @@ lint, typecheck and format clean
 
 ### Handoff to next agent
 
-- Choose demo hosting: a public demo-only repo on GitHub Pages, or Netlify/Cloudflare Pages from the private repo
-- Mobile browsers cannot receive autoplay flags; sound waits for a tap. Decide whether a one-time sound-permission screen is acceptable for the mobile demo
-- Nothing is pushed yet
+- The site is live on Netlify and auto-deploys from `main`
+- Decide the sound approach for the deployed link: browsers keep it silent until a tap, and the game has no clicks
+- Decide whether the Netlify free-plan badge is acceptable, or upgrade or move the client demo
+- Mobile: portrait is too small; landscape is readable. One phone level is still untested
+- Client acceptance and the 50 JOD milestone are still open
 
 ## 2026-12-12 -- Clean artwork, voice and launcher
 
