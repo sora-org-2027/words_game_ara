@@ -4,46 +4,53 @@
 متساقطة، باستخدام يده أمام الكاميرا فقط. لا يوجد نقر ولا لمس ولا لوحة
 مفاتيح داخل اللعبة.
 
-## كيف تشغّل اللعبة
+## العب الآن
 
-1. نزّل ملف اللعبة المناسب لجهازك من صفحة الإصدارات:
-   <https://github.com/sora-org-2027/words_game_ara/releases/latest>
-   - Windows: `words-game-windows-x64.zip`
-   - Linux: `words-game-linux-x64.zip`
-   - Mac (Apple Silicon): `words-game-macos-arm64.zip`
-   - Mac (Intel): `words-game-macos-x64.zip`
-2. فكّ ضغط الملف في أي مجلد.
-3. افتح المجلد وانقر نقراً مزدوجاً على ملف التشغيل:
+افتح الرابط في Edge أو Chrome:
+
+<https://words-game-ara.netlify.app/>
+
+1. اسمح للمتصفح باستخدام الكاميرا.
+2. ضع يدك المفتوحة أمام الكاميرا.
+3. حرّك يدك لتوجيه القفاز.
+4. اقبض يدك لالتقاط الحرف الصحيح.
+
+لا يحتاج تثبيت ولا حساب. يفضّل استخدام الكمبيوتر، أو الهاتف في الوضع
+الأفقي. على Windows وEdge يعمل الصوت بدون أي نقر.
+
+## النسخة بدون إنترنت
+
+نزّل الحزمة المناسبة لجهازك من صفحة الإصدارات:
+
+<https://github.com/sora-org-2027/words_game_ara/releases/latest>
+
+- Windows: `words-game-windows-x64.zip`
+- Linux: `words-game-linux-x64.zip`
+- Mac (Apple Silicon): `words-game-macos-arm64.zip`
+- Mac (Intel): `words-game-macos-x64.zip`
+
+ثم:
+
+1. فكّ ضغط الملف في أي مجلد.
+2. افتح المجلد وانقر نقراً مزدوجاً على ملف التشغيل:
    - Windows: `Start Game.exe`
    - Linux: `Start Game.desktop` (إن طلب النظام السماح، اختر
      `Allow Launching`)، أو نفّذ `./start-game.sh` من الطرفية
    - Mac: `Start Game.command`
-4. اسمح للمتصفح باستخدام الكاميرا.
-5. ضع يدك المفتوحة أمام الكاميرا، وحرّكها لتوجيه القفاز.
-6. اقبض يدك لالتقاط الحرف الصحيح.
+3. اسمح للمتصفح باستخدام الكاميرا.
+
+الحزمة تعمل بدون إنترنت. كل الملفات موجودة داخلها، والصوت يبدأ تلقائياً.
 
 ## مهم
 
 - **لا تفتح `index.html` مباشرة.** سيعرض شاشة زرقاء لأن المتصفح يمنع
-  تشغيل ملفات اللعبة بهذه الطريقة. استخدم ملف التشغيل أعلاه.
-- **اللعبة تعمل بدون إنترنت** بعد تنزيل الحزمة. كل الملفات موجودة داخلها.
-- **الصوت يبدأ تلقائياً** عند التشغيل من ملف التشغيل.
-- إذا ظهر تحذير من Windows عند أول تشغيل، اختر:
+  تشغيل ملفات اللعبة بهذه الطريقة. استخدم الرابط أو ملف التشغيل.
+- إذا ظهر تحذير من Windows عند أول تشغيل للحزمة، اختر:
   `More info` ثم `Run anyway`.
 - إذا أوقف مكافح الفيروسات `Start Game.exe`، أضف مجلد اللعبة إلى
   الاستثناءات. الملف خادم محلي صغير للعبة، وليس برنامجاً خارجياً.
-- إذا لم يعمل الصوت، تأكد أنك تستخدم ملف التشغيل وليس فتح الرابط في
-  متصفح عادي.
-
-## اللعب على الهاتف
-
-يمكن تجربة اللعبة على الهاتف من الرابط:
-
-<https://words-game-ara.netlify.app/>
-
-- اسمح للمتصفح باستخدام الكاميرا.
-- يفضّل تدوير الهاتف أفقياً؛ الشاشة الطولية صغيرة جداً للعب.
-- قد يحتاج الصوت إلى لمسة واحدة على الهاتف.
+- إذا لم يعمل الصوت في الرابط، المس الشاشة مرة واحدة. في الحزمة
+  المحلية يبدأ الصوت تلقائياً.
 
 ## مستويات اللعبة
 
@@ -71,18 +78,21 @@
 An Arabic educational game. The player collects the letters of an animal
 name from falling leaves using hand gestures in front of the camera only.
 
-1. Download the package for your system from the
-   [latest release](https://github.com/sora-org-2027/words_game_ara/releases/latest).
-2. Unzip it.
-3. Double-click `Start Game.exe` (Windows), `Start Game.desktop` or
-   `start-game.sh` (Linux) or `Start Game.command` (Mac).
-4. Allow the camera and play with an open hand; close the hand to catch.
+### Play now
 
-The game works offline. Do not open `index.html` directly: browsers block
-the game files that way and show a blue screen. Sound starts automatically
-when the game is started through the launcher. If antivirus software
-blocks `Start Game.exe`, add the game folder to its exceptions; it is the
-local game server, not an external program.
+Open <https://words-game-ara.netlify.app/> in Edge or Chrome, allow the
+camera, show an open hand, and close it to catch a letter. No install and
+no account. Desktop is best; on a phone use landscape. On Windows and Edge,
+sound works without a click.
 
-Phone preview: <https://words-game-ara.netlify.app/>. Use landscape; sound
-may need one tap.
+### Offline version
+
+Download the package for your system from the
+[latest release](https://github.com/sora-org-2027/words_game_ara/releases/latest),
+unzip it, and double-click `Start Game.exe` (Windows), `Start Game.desktop`
+or `start-game.sh` (Linux), or `Start Game.command` (Mac).
+
+The package works offline and starts with sound. Do not open `index.html`
+directly: browsers block the game files that way and show a blue screen.
+If antivirus software blocks `Start Game.exe`, add the game folder to its
+exceptions; it is the local game server, not an external program.
