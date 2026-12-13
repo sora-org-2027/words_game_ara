@@ -11,6 +11,10 @@
 - Pushed the repository to GitHub over SSH port 443 (port 22 is blocked on this network) and rebased onto the remote initial README; `main` is in sync
 - Phone calibration passed on the Honor 200; portrait is too small, landscape is readable
 - Open decisions: the Netlify free-plan badge, sound on the deployed link (browser autoplay), and whether mobile gameplay is in scope
+- Phone test completed: a full level with sound; mobile is playable in landscape (portrait is too small)
+- Removed the temporary `/sora/deploy` export that was made for Netlify Drop; it confused the deliverable with a folder of files
+- Added self-contained release packages: a small Go server, per-OS launchers (Windows batch, Linux desktop entry, macOS command), a packaging script and a tag-triggered GitHub Actions release workflow; the Linux package passed a full run and all four zips are in `/sora/releases`
+- Rewrote the README for non-technical readers (Arabic and English); development notes moved to `docs/DEVELOPMENT.md`
 
 ### Interface changes made
 - None
