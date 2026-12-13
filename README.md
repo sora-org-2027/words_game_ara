@@ -47,6 +47,8 @@ npm run format    # Prettier write
   (SILMA TTS, free and local), from hand-written vocalized Arabic text.
   The sound effects are synthesized in the browser with the Web Audio API,
   so they use no files and no licences. There is no background music.
+- The artwork belongs to the client and is included for this project only;
+  it is not licensed for reuse. The voice clips are model output.
 
 ## Structure
 

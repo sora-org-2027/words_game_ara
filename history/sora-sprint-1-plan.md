@@ -4,7 +4,7 @@ Last updated: 2026-12-11
 
 ## 1. Project context
 
-- **Client:** Malak Radwan. The end user is Haya Cultural Center in Amman.
+- **Client:** a private client. The end user is a children's cultural center in Amman.
 - **Contract:** "عقد عمل" dated 5/12/2026, signed by the developer and sent to the client on 4/12/2026. The client's signed copy is still outstanding.
 - **Contract terms that shape the work:**
   - Three interactive games in HTML, CSS and JavaScript, using the MediaPipe library.
