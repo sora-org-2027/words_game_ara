@@ -3,12 +3,21 @@
 set -e
 cd "$(dirname "$0")"
 
-URL="http://127.0.0.1:4173/"
+URL_FILE="$PWD/url.txt"
 PROFILE="$PWD/.browser-profile"
 mkdir -p "$PROFILE"
 
-nohup ./serve-linux -root game >/dev/null 2>&1 &
-sleep 1
+rm -f "$URL_FILE"
+nohup ./serve-linux -url-file "$URL_FILE" >/dev/null 2>&1 &
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if [ -s "$URL_FILE" ]; then break; fi
+  sleep 1
+done
+if [ ! -s "$URL_FILE" ]; then
+  echo "The game server did not start." >&2
+  exit 1
+fi
+URL="$(cat "$URL_FILE")"
 
 for bin in google-chrome google-chrome-stable chromium chromium-browser brave-browser microsoft-edge; do
   if command -v "$bin" >/dev/null 2>&1; then

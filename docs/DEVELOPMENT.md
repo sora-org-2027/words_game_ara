@@ -78,9 +78,11 @@ be removed with CSS.
 The downloadable packages need no Python, Node or any other runtime on the
 player's machine:
 
-- `tools/server/main.go` — a small static server bound to
-  `127.0.0.1:4173`, with explicit MIME types (`.mjs`, `.wasm`, `.task`),
-  no-store headers and path-traversal protection.
+- `tools/server/main.go` — a small static server that starts on
+  `127.0.0.1:4173`, moves to the next free port when that one is busy,
+  waits until it serves the first page, then writes its URL for the
+  launcher. It sets explicit MIME types (`.mjs`, `.wasm`, `.task`) and
+  no-store headers, and serves only the game folder.
 - `tools/package-release.sh` — cross-compiles the server for Windows,
   Linux, macOS (arm64 and x64), stages the game, launchers and readme, and
   writes the zips into `dist/release`.

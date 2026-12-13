@@ -27,9 +27,9 @@ build darwin amd64 serve-macos-intel
 stage() {
   local name="$1"
   local dest="$OUT/$name"
-  mkdir -p "$dest/game"
-  cp index.html styles.css "$dest/game/"
-  cp -r src public "$dest/game/"
+  mkdir -p "$dest"
+  cp index.html styles.css "$dest/"
+  cp -r src public "$dest/"
   cp packaging/README.txt "$dest/README.txt"
   printf '%s\n' "$dest"
 }
