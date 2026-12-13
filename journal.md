@@ -5,8 +5,10 @@
 ### What was done
 - Moved the portfolio-permission DOCX out of the repo to `/sora/client_docs`; the game repo keeps only game files plus the project's working docs (README, journal, history, AGENTS, beads)
 - Rewrote the local history before the first push so the client document never enters the remote; verified no `docs/` path remains in any commit
+- The developer made the repository public for Netlify; removed the client name from the public plan before the first push
+- Added the Netlify build (`tools/build-site.mjs` + `netlify.toml`): only runtime files go to `dist`, with camera permission and security headers; the built site was served standalone and passed the test probe with all 18 clips
 - Confirmed the web real-hand test passed on Pop!_OS; the mobile test waits on a deployed HTTPS link
-- Verified the remote repository is private (an unauthenticated API request returns 404), so free GitHub Pages is not available for it
+- Verified the remote repository is private at first, then public after the developer's change
 
 ### Interface changes made
 - None
