@@ -24,20 +24,35 @@
 
 <https://github.com/sora-org-2027/words_game_ara/releases/latest>
 
-- Windows: `words-game-windows-x64.zip`
-- Linux: `words-game-linux-x64.zip`
-- Mac (Apple Silicon): `words-game-macos-arm64.zip`
-- Mac (Intel): `words-game-macos-x64.zip`
+### Windows
 
-ثم:
+1. نزّل `words-game-windows-x64.zip`.
+2. فكّ ضغط الملف في مجلد جديد.
+3. انقر نقراً مزدوجاً على `Start Game.exe`.
+4. اسمح للمتصفح باستخدام الكاميرا.
 
-1. فكّ ضغط الملف في أي مجلد.
-2. افتح المجلد وانقر نقراً مزدوجاً على ملف التشغيل:
-   - Windows: `Start Game.exe`
-   - Linux: `Start Game.desktop` (إن طلب النظام السماح، اختر
-     `Allow Launching`)، أو نفّذ `./start-game.sh` من الطرفية
-   - Mac: `Start Game.command`
-3. اسمح للمتصفح باستخدام الكاميرا.
+- إذا ظهر تحذير من Windows عند أول تشغيل، اختر:
+  `More info` ثم `Run anyway`.
+- إذا أوقف مكافح الفيروسات `Start Game.exe`، أضف مجلد اللعبة إلى
+  الاستثناءات. الملف خادم محلي صغير للعبة، وليس برنامجاً خارجياً.
+
+### Linux
+
+1. نزّل `words-game-linux-x64.zip`.
+2. فكّ ضغط الملف.
+3. انقر نقراً مزدوجاً على `Start Game.desktop`. إن طلب النظام السماح،
+   اختر `Allow Launching`.
+   أو نفّذ `./start-game.sh` من الطرفية.
+4. اسمح للمتصفح باستخدام الكاميرا.
+
+### macOS
+
+1. نزّل `words-game-macos-arm64.zip` لأجهزة Apple Silicon، أو
+   `words-game-macos-x64.zip` لأجهزة Intel.
+2. فكّ ضغط الملف.
+3. انقر نقراً مزدوجاً على `Start Game.command`.
+   إن منع macOS التشغيل، انقر بالزر الأيمن ثم اختر `Open`.
+4. اسمح للمتصفح باستخدام الكاميرا.
 
 الحزمة تعمل بدون إنترنت. كل الملفات موجودة داخلها، والصوت يبدأ تلقائياً.
 
@@ -45,12 +60,10 @@
 
 - **لا تفتح `index.html` مباشرة.** سيعرض شاشة زرقاء لأن المتصفح يمنع
   تشغيل ملفات اللعبة بهذه الطريقة. استخدم الرابط أو ملف التشغيل.
-- إذا ظهر تحذير من Windows عند أول تشغيل للحزمة، اختر:
-  `More info` ثم `Run anyway`.
-- إذا أوقف مكافح الفيروسات `Start Game.exe`، أضف مجلد اللعبة إلى
-  الاستثناءات. الملف خادم محلي صغير للعبة، وليس برنامجاً خارجياً.
-- إذا لم يعمل الصوت في الرابط، المس الشاشة مرة واحدة. في الحزمة
-  المحلية يبدأ الصوت تلقائياً.
+- **الصوت:** يبدأ تلقائياً في الحزمة المحلية. في رابط الموقع، إذا لم يعمل
+  الصوت، المس الشاشة مرة واحدة.
+- **الكاميرا:** لا تفتح اللعبة إذا رفضت إذن الكاميرا؛ اسمح به من إعدادات
+  المتصفح ثم أعد تحميل الصفحة.
 
 ## مستويات اللعبة
 
@@ -88,11 +101,35 @@ sound works without a click.
 ### Offline version
 
 Download the package for your system from the
-[latest release](https://github.com/sora-org-2027/words_game_ara/releases/latest),
-unzip it, and double-click `Start Game.exe` (Windows), `Start Game.desktop`
-or `start-game.sh` (Linux), or `Start Game.command` (Mac).
+[latest release](https://github.com/sora-org-2027/words_game_ara/releases/latest).
+
+#### Windows
+
+1. Download `words-game-windows-x64.zip`.
+2. Unzip it into a new folder.
+3. Double-click `Start Game.exe`.
+4. Allow the camera.
+
+If Windows SmartScreen warns, choose **More info → Run anyway**. If
+antivirus software blocks `Start Game.exe`, add the game folder to its
+exceptions; it is the local game server, not an external program.
+
+#### Linux
+
+1. Download `words-game-linux-x64.zip`.
+2. Unzip it.
+3. Double-click `Start Game.desktop`; choose **Allow Launching** if asked.
+   Or run `./start-game.sh` in a terminal.
+4. Allow the camera.
+
+#### macOS
+
+1. Download `words-game-macos-arm64.zip` for Apple Silicon, or
+   `words-game-macos-x64.zip` for Intel.
+2. Unzip it.
+3. Double-click `Start Game.command`. If macOS blocks it, right-click and
+   choose **Open**.
+4. Allow the camera.
 
 The package works offline and starts with sound. Do not open `index.html`
 directly: browsers block the game files that way and show a blue screen.
-If antivirus software blocks `Start Game.exe`, add the game folder to its
-exceptions; it is the local game server, not an external program.
