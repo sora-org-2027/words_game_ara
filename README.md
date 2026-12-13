@@ -14,7 +14,7 @@
    - Mac (Intel): `words-game-macos-x64.zip`
 2. فكّ ضغط الملف في أي مجلد.
 3. افتح المجلد وانقر نقراً مزدوجاً على ملف التشغيل:
-   - Windows: `Start Game.bat`
+   - Windows: `Start Game.exe`
    - Linux: `Start Game.desktop` (إن طلب النظام السماح، اختر
      `Allow Launching`)، أو نفّذ `./start-game.sh` من الطرفية
    - Mac: `Start Game.command`
@@ -30,6 +30,8 @@
 - **الصوت يبدأ تلقائياً** عند التشغيل من ملف التشغيل.
 - إذا ظهر تحذير من Windows عند أول تشغيل، اختر:
   `More info` ثم `Run anyway`.
+- إذا أوقف مكافح الفيروسات `Start Game.exe`، أضف مجلد اللعبة إلى
+  الاستثناءات. الملف خادم محلي صغير للعبة، وليس برنامجاً خارجياً.
 - إذا لم يعمل الصوت، تأكد أنك تستخدم ملف التشغيل وليس فتح الرابط في
   متصفح عادي.
 
@@ -72,13 +74,15 @@ name from falling leaves using hand gestures in front of the camera only.
 1. Download the package for your system from the
    [latest release](https://github.com/sora-org-2027/words_game_ara/releases/latest).
 2. Unzip it.
-3. Double-click `Start Game.bat` (Windows), `Start Game.desktop` or
+3. Double-click `Start Game.exe` (Windows), `Start Game.desktop` or
    `start-game.sh` (Linux) or `Start Game.command` (Mac).
 4. Allow the camera and play with an open hand; close the hand to catch.
 
 The game works offline. Do not open `index.html` directly: browsers block
 the game files that way and show a blue screen. Sound starts automatically
-when the game is started through the launcher.
+when the game is started through the launcher. If antivirus software
+blocks `Start Game.exe`, add the game folder to its exceptions; it is the
+local game server, not an external program.
 
 Phone preview: <https://words-game-ara.netlify.app/>. Use landscape; sound
 may need one tap.

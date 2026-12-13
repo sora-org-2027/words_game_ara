@@ -39,9 +39,7 @@ to_crlf() {
 }
 
 WINDOWS="$(stage words-game-windows-x64)"
-cp "$BIN/serve.exe" "$WINDOWS/serve.exe"
-cp "packaging/windows/Start Game.bat" "$WINDOWS/Start Game.bat"
-to_crlf "$WINDOWS/Start Game.bat"
+cp "$BIN/serve.exe" "$WINDOWS/Start Game.exe"
 to_crlf "$WINDOWS/README.txt"
 
 LINUX="$(stage words-game-linux-x64)"

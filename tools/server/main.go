@@ -12,7 +12,9 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"time"
 )
@@ -21,6 +23,7 @@ func main() {
 	rootFlag := flag.String("root", ".", "folder that holds the game")
 	addr := flag.String("addr", "127.0.0.1:4173", "address to listen on")
 	urlFile := flag.String("url-file", "", "write the game URL to this file")
+	open := flag.Bool("open", runtime.GOOS == "windows", "open the browser when ready")
 	flag.Parse()
 
 	root, err := filepath.Abs(*rootFlag)
@@ -84,9 +87,57 @@ func main() {
 		}
 	}
 	log.Printf("Serving %s at %s", root, url)
+	if *open {
+		openBrowser(url)
+	}
 
 	if err := <-served; err != nil && err != http.ErrServerClosed {
 		log.Fatal(err)
+	}
+}
+
+// openBrowser opens the game in Edge or Chrome with a dedicated profile
+// and sound allowed. It is used by the Windows release, where the game is
+// a single executable rather than a batch launcher.
+func openBrowser(url string) {
+	cache, err := os.UserCacheDir()
+	if err != nil {
+		cache = os.TempDir()
+	}
+	profile := filepath.Join(cache, "words-game-ara", "browser-profile")
+	_ = os.MkdirAll(profile, 0o755)
+
+	var candidates []string
+	for _, base := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles")} {
+		if base == "" {
+			continue
+		}
+		candidates = append(candidates,
+			filepath.Join(base, "Microsoft", "Edge", "Application", "msedge.exe"),
+			filepath.Join(base, "Google", "Chrome", "Application", "chrome.exe"))
+	}
+	for _, exe := range candidates {
+		if _, err := os.Stat(exe); err != nil {
+			continue
+		}
+		command := exec.Command(exe,
+			"--user-data-dir="+profile,
+			"--no-first-run",
+			"--no-default-browser-check",
+			"--autoplay-policy=no-user-gesture-required",
+			"--start-fullscreen",
+			url)
+		if err := command.Start(); err == nil {
+			return
+		}
+	}
+	switch runtime.GOOS {
+	case "windows":
+		_ = exec.Command("cmd", "/c", "start", "", url).Start()
+	case "darwin":
+		_ = exec.Command("open", url).Start()
+	default:
+		_ = exec.Command("xdg-open", url).Start()
 	}
 }
 

@@ -81,8 +81,9 @@ player's machine:
 - `tools/server/main.go` — a small static server that starts on
   `127.0.0.1:4173`, moves to the next free port when that one is busy,
   waits until it serves the first page, then writes its URL for the
-  launcher. It sets explicit MIME types (`.mjs`, `.wasm`, `.task`) and
-  no-store headers, and serves only the game folder.
+  launcher. On Windows it also opens the browser itself. It sets explicit
+  MIME types (`.mjs`, `.wasm`, `.task`) and no-store headers, and serves
+  only the game folder.
 - `tools/package-release.sh` — cross-compiles the server for Windows,
   Linux, macOS (arm64 and x64), stages the game, launchers and readme, and
   writes the zips into `dist/release`.
@@ -98,14 +99,17 @@ bash tools/package-release.sh
 
 Packages:
 
-- `words-game-windows-x64.zip`
+- `words-game-windows-x64.zip` — a single `Start Game.exe` plus the game
+  files; no batch file
 - `words-game-linux-x64.zip`
 - `words-game-macos-arm64.zip`
 - `words-game-macos-x64.zip`
 
-The Windows launcher opens Edge (guaranteed on Windows 10/11) with the
-autoplay policy flag, then Chrome, then the default browser. The binaries
-are unsigned, so Windows SmartScreen may ask for confirmation on first run.
+The Windows executable serves the game and opens Edge (guaranteed on
+Windows 10/11) or Chrome with a dedicated profile and the autoplay flag.
+It is unsigned, so SmartScreen or antivirus software may ask for
+confirmation on first run; code signing is the long-term fix. The Linux
+and macOS packages use their own launchers.
 
 ## Artwork
 

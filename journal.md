@@ -15,6 +15,7 @@
 - Removed the temporary `/sora/deploy` export that was made for Netlify Drop; it confused the deliverable with a folder of files
 - Added self-contained release packages: a small Go server, per-OS launchers (Windows batch, Linux desktop entry, macOS command), a packaging script and a tag-triggered GitHub Actions release workflow; the Linux package passed a full run and all four zips are in `/sora/releases`
 - The first Windows test returned 404: the package put the game in a `game/` subfolder and relied on the `-root` argument. The package is now flat (`index.html` beside the server), the server uses `http.FileServer`, starts on the next free port, waits until it actually answers, then writes its URL for the launcher; the Linux package was re-verified
+- The Windows retest passed, but Avast quarantined the batch launcher. The Windows package is now a single `Start Game.exe` that serves the game and opens Edge or Chrome itself; the batch file was removed
 - Rewrote the README for non-technical readers (Arabic and English); development notes moved to `docs/DEVELOPMENT.md`
 
 ### Interface changes made
