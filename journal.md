@@ -1,5 +1,32 @@
 # Journal
 
+## 2026-12-13 -- Repo boundaries and deployment prep
+
+### What was done
+- Moved the portfolio-permission DOCX out of the repo to `/sora/client_docs`; the game repo keeps only game files plus the project's working docs (README, journal, history, AGENTS, beads)
+- Rewrote the local history before the first push so the client document never enters the remote; verified no `docs/` path remains in any commit
+- Confirmed the web real-hand test passed on Pop!_OS; the mobile test waits on a deployed HTTPS link
+- Verified the remote repository is private (an unauthenticated API request returns 404), so free GitHub Pages is not available for it
+
+### Interface changes made
+- None
+
+### What I struggled with / broke
+- `git filter-branch` refused while the deletion was unstaged; committing the deletion first let `--prune-empty` drop the now-empty commit
+
+### Test status
+
+```
+Tests  45 passed (45)
+lint, typecheck and format clean
+```
+
+### Handoff to next agent
+
+- Choose demo hosting: a public demo-only repo on GitHub Pages, or Netlify/Cloudflare Pages from the private repo
+- Mobile browsers cannot receive autoplay flags; sound waits for a tap. Decide whether a one-time sound-permission screen is acceptable for the mobile demo
+- Nothing is pushed yet
+
 ## 2026-12-12 -- Clean artwork, voice and launcher
 
 ### What was done
