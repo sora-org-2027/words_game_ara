@@ -1,0 +1,131 @@
+# Development notes
+
+Technical details for working on the game. The user-facing instructions
+are in the [README](../README.md).
+
+## Stack
+
+- Plain HTML, CSS and JavaScript ES modules. No framework, no bundler and
+  no build step for the game itself.
+- Hand tracking uses MediaPipe Tasks Vision 1.3.0. The library, WebAssembly
+  files and model are vendored in `public/mediapipe`, so the game works
+  offline.
+- The Cairo font is vendored with its OFL licence in `public/assets/fonts`.
+- Tests use Vitest; linting uses ESLint; formatting uses Prettier;
+  `tsc` checks the JSDoc types.
+
+## Structure
+
+- `src/core` — level data, game state machine and rules
+- `src/scenes` — splash, instructions, calibration, menu, play, final
+- `src/input` — MediaPipe hand tracking, gesture state, calibration
+- `src/render` — canvas helpers, glove cursor, image loader
+- `src/audio.js` — decoded voice clips and synthesized effects
+- `tests` — unit tests
+- `tools/serve.py` — development server with no-store headers
+- `tools/server` — tiny Go server bundled with release packages
+- `packaging` — launchers and readme for the downloadable packages
+- `tools/voice` — voice generation and listening pages
+
+## Running locally
+
+```bash
+npm run serve
+```
+
+Then open <http://localhost:4173>. The server sends
+`Cache-Control: no-store`, so a reload always runs the latest code.
+
+If the browser appears to run old code, remember that this project has no
+service worker. Cache entries from an earlier server without cache headers
+can survive. Open the page on a fresh port (a different origin has an
+empty cache) before debugging.
+
+The game has no clicks, so browsers keep its audio suspended until the
+page is allowed to play sound. Use the launcher (`start-game.sh`,
+`start-game.desktop`, `start-game.bat`) or pass
+`--autoplay-policy=no-user-gesture-required` to a Chromium browser.
+Firefox needs `media.autoplay.default=0` in its profile.
+
+## Checks
+
+```bash
+npm test          # Vitest unit tests
+npm run lint      # ESLint
+npm run typecheck # tsc in check mode (JSDoc types)
+npm run format    # Prettier write
+```
+
+All four must pass before a release.
+
+## Building the static site
+
+```bash
+npm run build
+```
+
+`tools/build-site.mjs` copies only the runtime files (`index.html`,
+`styles.css`, `src`, `public`) into `dist/`. Tests, tools, documentation
+and Node dependencies are not published.
+
+Netlify builds from `netlify.toml`: command `npm run build`, publish
+directory `dist`. The deployed site is automatic on every push to `main`.
+The Netlify free plan shows its badge; it is injected by Netlify and cannot
+be removed with CSS.
+
+## Release packages
+
+The downloadable packages need no Python, Node or any other runtime on the
+player's machine:
+
+- `tools/server/main.go` — a small static server bound to
+  `127.0.0.1:4173`, with explicit MIME types (`.mjs`, `.wasm`, `.task`),
+  no-store headers and path-traversal protection.
+- `tools/package-release.sh` — cross-compiles the server for Windows,
+  Linux, macOS (arm64 and x64), stages the game, launchers and readme, and
+  writes the zips into `dist/release`.
+- `packaging/` — the launchers and the player-facing readme.
+- `.github/workflows/release.yml` — on a `v*` tag, runs the checks, builds
+  the packages and publishes them to GitHub Releases.
+
+Build the packages locally:
+
+```bash
+bash tools/package-release.sh
+```
+
+Packages:
+
+- `words-game-windows-x64.zip`
+- `words-game-linux-x64.zip`
+- `words-game-macos-arm64.zip`
+- `words-game-macos-x64.zip`
+
+The Windows launcher opens Edge (guaranteed on Windows 10/11) with the
+autoplay policy flag, then Chrome, then the default browser. The binaries
+are unsigned, so Windows SmartScreen may ask for confirmation on first run.
+
+## Artwork
+
+The three level scenes are composed from the client's clean design: the
+zoo background, the animal of each level and the word board. The falling
+leaves use the clean leaf image. The progress highlight uses the exact
+per-letter boxes extracted from the design PDF. The artwork belongs to the
+client and is not licensed for reuse.
+
+## Voice
+
+The 18 clips in `public/assets/audio/voice` were generated with SILMA TTS
+from hand-written vocalized Arabic text. See `tools/voice/README.md`. The
+important rule: the pipeline applies its own tashkeel to any text with fewer
+than three harakat, which can change short names; every clip disables that
+(`force_tashkeel=False`) and spells the harakat out.
+
+The effects are synthesized with the Web Audio API; there are no effect
+files. There is no background music.
+
+## Hidden test switch
+
+Adding `?test=1` to the page address installs `window.__handTest` and
+`window.__testProbe`. It is used by automated browser tests and is
+invisible to players. It changes nothing for a normal visit.
