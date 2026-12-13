@@ -5,6 +5,7 @@ export default [
   {
     ignores: [
       'public/**',
+      'dist/**',
       'coverage/**',
       'history/**',
       'docs/**',
