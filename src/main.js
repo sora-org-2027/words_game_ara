@@ -96,6 +96,38 @@ async function boot() {
   await document.fonts.load('700 84px Cairo');
   let lastCursorAt = 0;
 
+  // Audio sequencing: a new state stops the previous voice, then each
+  // clip is scheduled after the previous one has had room to finish.
+  const AUDIO_DELAY_MS = Object.freeze({
+    levelStart: 400,
+    nextLevel: 900,
+    levelEffect: 700,
+    levelVoice: 1400,
+    wrongVoice: 300,
+    gameOver: 2000,
+    final: 1200,
+  });
+  /** @type {Set<number>} */
+  const audioTimers = new Set();
+  const clearAudioTimers = () => {
+    for (const timer of audioTimers) {
+      window.clearTimeout(timer);
+    }
+    audioTimers.clear();
+  };
+  /**
+   * Run an audio action after a delay, unless the state has moved on.
+   * @param {number} delay
+   * @param {() => void} play
+   */
+  const playLater = (delay, play) => {
+    const timer = window.setTimeout(() => {
+      audioTimers.delete(timer);
+      play();
+    }, delay);
+    audioTimers.add(timer);
+  };
+
   /**
    * Route a catch at the given position to the current scene.
    * @param {number} x
@@ -106,36 +138,62 @@ async function boot() {
     if (game.state === GameState.MENU) {
       const level = levelsMenuScene.hit(x, y, game);
       if (level !== null) {
+        clearAudioTimers();
+        audio.stopVoices();
         playScene.reset();
         startLevel(game, level);
-        audio.playWord(level);
+        playLater(AUDIO_DELAY_MS.levelStart, () => {
+          if (game.state === GameState.PLAYING && game.currentLevel === level) {
+            audio.playWord(level);
+          }
+        });
       }
       return;
     }
     if (game.state === GameState.LEVEL_COMPLETE) {
+      clearAudioTimers();
+      audio.stopVoices();
       completeLevel(game);
       playScene.reset();
       const nextState = /** @type {string} */ (game.state);
       if (nextState === GameState.PLAYING) {
-        audio.playWord(game.currentLevel);
+        playLater(AUDIO_DELAY_MS.nextLevel, () => {
+          if (game.state === GameState.PLAYING) {
+            audio.playWord(game.currentLevel);
+          }
+        });
       } else if (nextState === GameState.FINAL) {
-        audio.playEffect('final');
+        playLater(AUDIO_DELAY_MS.final, () => {
+          if (game.state === GameState.FINAL) {
+            audio.playEffect('final');
+          }
+        });
       }
       return;
     }
     if (game.state === GameState.GAME_OVER) {
       const option = playScene.hitPaused(x, y);
       if (option === 'resume') {
+        clearAudioTimers();
+        audio.stopVoices();
         repeatLevel(game);
         playScene.reset();
-        audio.playWord(game.currentLevel);
+        playLater(AUDIO_DELAY_MS.levelStart, () => {
+          if (game.state === GameState.PLAYING) {
+            audio.playWord(game.currentLevel);
+          }
+        });
       } else if (option === 'quit') {
+        clearAudioTimers();
+        audio.stopVoices();
         quitToMenu(game);
         playScene.reset();
       }
       return;
     }
     if (game.state === GameState.PAUSED) {
+      clearAudioTimers();
+      audio.stopVoices();
       const choice = playScene.hitPaused(x, y);
       if (choice === 'resume') {
         playScene.confirmQuit = false;
@@ -152,11 +210,15 @@ async function boot() {
     }
     if (game.state === GameState.FINAL) {
       if (finalScene.hit(x, y)) {
+        clearAudioTimers();
+        audio.stopVoices();
         game.state = GameState.MENU;
       }
       return;
     }
     if (playScene.hitPauseButton(x, y)) {
+      clearAudioTimers();
+      audio.stopVoices();
       pauseGame(game);
       return;
     }
@@ -164,16 +226,39 @@ async function boot() {
     if (leaf) {
       const result = pickLetter(game, leaf.letter);
       if (result.correct) {
+        clearAudioTimers();
+        audio.stopVoices();
         audio.playEffect('catch');
         audio.playLetter(leaf.letter);
         playScene.onCorrect(leaf.letter, leaf.x, leaf.y, now);
         if (result.done) {
-          audio.playEffect('level');
-          audio.playPhrase('well_done');
+          playLater(AUDIO_DELAY_MS.levelEffect, () => {
+            if (game.state === GameState.LEVEL_COMPLETE) {
+              audio.playEffect('level');
+            }
+          });
+          playLater(AUDIO_DELAY_MS.levelVoice, () => {
+            if (game.state === GameState.LEVEL_COMPLETE) {
+              audio.playPhrase('well_done');
+            }
+          });
         }
       } else if (result.reason === 'wrong-order') {
+        clearAudioTimers();
+        audio.stopVoices();
         audio.playEffect('wrong');
-        audio.playPhrase('try_again');
+        playLater(AUDIO_DELAY_MS.wrongVoice, () => {
+          if (game.state === GameState.PLAYING || game.state === GameState.GAME_OVER) {
+            audio.playPhrase('try_again');
+          }
+        });
+        if (result.gameOver) {
+          playLater(AUDIO_DELAY_MS.gameOver, () => {
+            if (game.state === GameState.GAME_OVER) {
+              audio.playEffect('game_over');
+            }
+          });
+        }
         playScene.onWrong(leaf.letter, now);
       }
     }
@@ -232,6 +317,8 @@ async function boot() {
     if (cursor) {
       lastCursorAt = now;
     } else if (game.state === GameState.PLAYING && now - lastCursorAt > 1500) {
+      clearAudioTimers();
+      audio.stopVoices();
       pauseGame(game);
     }
 

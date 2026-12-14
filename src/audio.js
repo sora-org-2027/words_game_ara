@@ -38,6 +38,8 @@ export class AudioBus {
     this.ctx = null;
     /** @type {Map<string, AudioBuffer>} */
     this.voice = new Map();
+    /** @type {Set<AudioBufferSourceNode>} */
+    this.voices = new Set();
   }
 
   /**
@@ -96,7 +98,23 @@ export class AudioBus {
     const volume = this.ctx.createGain();
     volume.gain.value = gain;
     source.connect(volume).connect(this.ctx.destination);
+    source.onended = () => {
+      this.voices.delete(source);
+    };
+    this.voices.add(source);
     source.start();
+  }
+
+  /** Stop every voice clip that is still playing. */
+  stopVoices() {
+    for (const source of this.voices) {
+      try {
+        source.stop();
+      } catch {
+        // The clip already ended; nothing to stop.
+      }
+    }
+    this.voices.clear();
   }
 
   /**
