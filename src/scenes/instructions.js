@@ -1,18 +1,13 @@
 /**
- * Instructions scene: short Arabic steps before the game starts.
+ * Instructions scene: the "let's get setup" page from the design.
+ * The illustration shows the child how to place the device and step back.
  * The game moves on by itself once the camera sees the player's hand.
  */
 
-import { DESIGN_WIDTH, drawText } from '../render/draw.js';
-import { drawGlove } from '../render/cursor.js';
-
-const STEPS = [
-  'ضع الجهاز على طاولة ثابتة.',
-  'ابتعد خطوة إلى خطوتين حتى ترى يدك كاملة.',
-  'أرِ الكاميرا يدك لنبدأ.',
-];
+import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
 
 const STEP_WAIT_MS = 1200;
+const BACK = { x: 28, y: 42, w: 136, h: 104 };
 
 export const instructionsScene = {
   /** @type {number | null} */
@@ -29,7 +24,7 @@ export const instructionsScene = {
    */
   update(input, now) {
     const cursor = input.getCursor();
-    if (!cursor) {
+    if (!cursor || this.hitBack(cursor.x, cursor.y)) {
       this.seenSince = null;
       return false;
     }
@@ -40,28 +35,21 @@ export const instructionsScene = {
   },
 
   /**
+   * @param {number} x
+   * @param {number} y
+   * @returns {boolean}
+   */
+  hitBack(x, y) {
+    return x >= BACK.x && x <= BACK.x + BACK.w && y >= BACK.y && y <= BACK.y + BACK.h;
+  },
+
+  /**
    * @param {CanvasRenderingContext2D} ctx
    * @param {Record<string, HTMLImageElement>} assets
    */
   draw(ctx, assets) {
-    const bg = assets.background;
-    const scale = DESIGN_WIDTH / bg.width;
-    ctx.drawImage(bg, 0, -156, DESIGN_WIDTH, bg.height * scale);
-
-    ctx.fillStyle = 'rgba(255, 250, 235, 0.92)';
-    ctx.beginPath();
-    ctx.roundRect(220, 150, 1000, 520, 32);
-    ctx.fill();
-    ctx.strokeStyle = '#8a5a2b';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-
-    drawText(ctx, 'لنستعد', DESIGN_WIDTH / 2, 235, 64, '#5b3a1e');
-    STEPS.forEach((step, index) => {
-      drawText(ctx, `${index + 1}. ${step}`, DESIGN_WIDTH / 2, 340 + index * 64, 36, '#5b3a1e');
-    });
-
-    drawGlove(ctx, DESIGN_WIDTH / 2, 620, true);
-    drawText(ctx, 'حين ترى هذه اليد، ننتقل للخطوة التالية', DESIGN_WIDTH / 2, 706, 26, '#6b4a28');
+    ctx.drawImage(assets.uiSetup, 0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+    drawText(ctx, 'لنستعد', 735, 112, 58, '#5b1a12');
+    drawText(ctx, 'ضع الجهاز على الطاولة وابتعد خطوة إلى خطوتين', 735, 168, 26, '#e07a00');
   },
 };

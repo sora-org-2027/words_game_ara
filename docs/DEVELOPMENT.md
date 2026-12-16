@@ -16,10 +16,10 @@ are in the [README](../README.md).
 
 ## Structure
 
-- `src/core` — level data, game state machine and rules
+- `src/core` — level data, game state machine, rules and leaf distribution
 - `src/scenes` — splash, instructions, calibration, menu, play, final
 - `src/input` — MediaPipe hand tracking, gesture state, calibration
-- `src/render` — canvas helpers, glove cursor, image loader
+- `src/render` — canvas helpers, hand cursor, wooden overlays, image loader
 - `src/audio.js` — decoded voice clips and synthesized effects
 - `tests` — unit tests
 - `tools/serve.py` — development server with no-store headers
@@ -114,10 +114,14 @@ and macOS packages use their own launchers.
 ## Artwork
 
 The three level scenes are composed from the client's clean design: the
-zoo background, the animal of each level and the word board. The falling
-leaves use the clean leaf image. The progress highlight uses the exact
-per-letter boxes extracted from the design PDF. The artwork belongs to the
-client and is not licensed for reuse.
+zoo background, the animal of each level and the word board. The UI screens
+are extracted from the same design: the title board splash, the setup page,
+the one-player position setup, the levels board with three unlock variants,
+and the wooden banner used by every overlay. The falling leaves use the
+clean leaf image. The progress highlight is a golden glow using the exact
+per-letter boxes extracted from the design PDF. The hand cursor is a CC0
+natural hand pair (Videoplasty, Wikimedia Commons), shown from the back.
+The artwork belongs to the client and is not licensed for reuse.
 
 ## Voice
 
@@ -127,8 +131,11 @@ important rule: the pipeline applies its own tashkeel to any text with fewer
 than three harakat, which can change short names; every clip disables that
 (`force_tashkeel=False`) and spells the harakat out.
 
-The effects are synthesized with the Web Audio API; there are no effect
-files. There is no background music.
+The effects and the clapping are synthesized with the Web Audio API; there
+are no effect files. Background music is "Happy Vibes" by Ruskerdax (CC0),
+loaded from `public/assets/audio/music/happy-vibes.mp3`. It starts with the
+splash, plays at a low volume through the game, and the pause menu can mute
+or unmute the music only.
 
 ## Hidden test switch
 

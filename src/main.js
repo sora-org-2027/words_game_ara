@@ -69,6 +69,7 @@ async function boot() {
   const testMode = new URLSearchParams(window.location.search).has('test');
   const audio = new AudioBus();
   const [assets] = await Promise.all([loadImages(ART), audio.init(VOICE_CLIPS)]);
+  audio.startMusic();
   const game = createGame();
   const input = new InputController(testMode ? installTestDriver() : null);
 
@@ -83,6 +84,7 @@ async function boot() {
       camera: input.calibration,
       phase: calibrationScene.phase,
       audioClips: audio.voice.size,
+      musicMuted: audio.isMusicMuted(),
       leaves: playScene.leaves.map((leaf) => ({
         letter: leaf.letter,
         x: leaf.x + 58,
@@ -135,6 +137,26 @@ async function boot() {
    * @param {number} now
    */
   const handleCatch = (x, y, now) => {
+    if (game.state === GameState.INSTRUCTIONS) {
+      if (instructionsScene.hitBack(x, y)) {
+        clearAudioTimers();
+        audio.stopVoices();
+        instructionsScene.reset();
+        splashScene.reset(now);
+        game.state = GameState.SPLASH;
+      }
+      return;
+    }
+    if (game.state === GameState.CALIBRATION) {
+      if (calibrationScene.hitBack(x, y)) {
+        clearAudioTimers();
+        audio.stopVoices();
+        calibrationScene.reset();
+        instructionsScene.reset();
+        game.state = GameState.INSTRUCTIONS;
+      }
+      return;
+    }
     if (game.state === GameState.MENU) {
       const level = levelsMenuScene.hit(x, y, game);
       if (level !== null) {
@@ -166,13 +188,14 @@ async function boot() {
         playLater(AUDIO_DELAY_MS.final, () => {
           if (game.state === GameState.FINAL) {
             audio.playEffect('final');
+            audio.playClap();
           }
         });
       }
       return;
     }
     if (game.state === GameState.GAME_OVER) {
-      const option = playScene.hitPaused(x, y);
+      const option = playScene.hitGameOver(x, y);
       if (option === 'resume') {
         clearAudioTimers();
         audio.stopVoices();
@@ -200,6 +223,8 @@ async function boot() {
         resumeGame(game);
       } else if (choice === 'quit') {
         playScene.confirmQuit = true;
+      } else if (choice === 'mute') {
+        audio.toggleMusic();
       } else if (choice === 'confirm-yes') {
         quitLevel(game);
         playScene.reset();
@@ -235,6 +260,7 @@ async function boot() {
           playLater(AUDIO_DELAY_MS.levelEffect, () => {
             if (game.state === GameState.LEVEL_COMPLETE) {
               audio.playEffect('level');
+              audio.playClap();
             }
           });
           playLater(AUDIO_DELAY_MS.levelVoice, () => {
@@ -304,13 +330,16 @@ async function boot() {
       finalScene.draw(ctx, assets, game, now);
     } else {
       playScene.update(now, game);
-      playScene.draw(ctx, assets, game, cursor, now);
+      playScene.draw(ctx, assets, game, cursor, now, audio.isMusicMuted());
       if (input.cameraStarted() && !input.cameraAvailable()) {
-        ctx.fillStyle = 'rgba(20,20,20,0.5)';
+        ctx.fillStyle = '#8a4b1f';
         ctx.beginPath();
-        ctx.roundRect(DESIGN_WIDTH - 250, DESIGN_HEIGHT - 70, 235, 40, 20);
+        ctx.roundRect(DESIGN_WIDTH - 280, DESIGN_HEIGHT - 78, 265, 52, 16);
         ctx.fill();
-        drawText(ctx, 'الكاميرا غير متاحة', DESIGN_WIDTH - 132, DESIGN_HEIGHT - 50, 22, '#fff');
+        ctx.strokeStyle = '#f4b63f';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        drawText(ctx, 'الكاميرا غير متاحة', DESIGN_WIDTH - 148, DESIGN_HEIGHT - 52, 22, '#fff9d5');
       }
     }
 
@@ -323,7 +352,7 @@ async function boot() {
     }
 
     if (cursor) {
-      drawGlove(ctx, cursor.x, cursor.y, input.isHandOpen());
+      drawGlove(ctx, cursor.x, cursor.y, input.isHandOpen(), assets);
       if (input.consumeCatch()) {
         handleCatch(cursor.x, cursor.y, now);
       }

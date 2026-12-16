@@ -11,10 +11,11 @@
  */
 
 import { computeReach, computeThresholds } from '../input/calibration.js';
-import { DESIGN_WIDTH, drawText } from '../render/draw.js';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
 import { drawGlove } from '../render/cursor.js';
 
-const AREA = { x: 480, y: 300, w: 480, h: 280 };
+const AREA = { x: 800, y: 320, w: 480, h: 280 };
+const BACK = { x: 28, y: 42, w: 140, h: 82 };
 const OPEN_HOLD_MS = 2000;
 const FIST_HOLD_MS = 2000;
 const CONFIRM_HOLD_MS = 1500;
@@ -60,7 +61,7 @@ export const calibrationScene = {
    */
   update(input, now) {
     const cursor = input.getCursor();
-    if (!cursor) {
+    if (!cursor || this.hitBack(cursor.x, cursor.y)) {
       this.since = 0;
       this.dotSince = 0;
       return false;
@@ -153,17 +154,24 @@ export const calibrationScene = {
   },
 
   /**
+   * @param {number} x
+   * @param {number} y
+   * @returns {boolean}
+   */
+  hitBack(x, y) {
+    return x >= BACK.x && x <= BACK.x + BACK.w && y >= BACK.y && y <= BACK.y + BACK.h;
+  },
+
+  /**
    * @param {CanvasRenderingContext2D} ctx
    * @param {Record<string, HTMLImageElement>} assets
    * @param {number} now
    */
   draw(ctx, assets, now) {
-    const bg = assets.background;
-    const scale = DESIGN_WIDTH / bg.width;
-    ctx.drawImage(bg, 0, -156, DESIGN_WIDTH, bg.height * scale);
-
-    ctx.fillStyle = 'rgba(20, 20, 20, 0.35)';
-    ctx.fillRect(0, 0, DESIGN_WIDTH, 810);
+    ctx.drawImage(assets.uiPosition, 0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+    drawText(ctx, 'ضع يدك أمام الكاميرا', 1080, 78, 44, '#fff9d5');
+    drawText(ctx, 'قف أمام الكاميرا', 400, 132, 28, '#5b1a12');
+    drawText(ctx, 'وأرني يدك', 400, 178, 28, '#5b1a12');
 
     /** @type {Record<string, string>} */
     const titles = {
@@ -173,9 +181,9 @@ export const calibrationScene = {
       confirm: 'افتح يدك مرة أخرى',
       done: 'تمام!',
     };
-    drawText(ctx, titles[this.phase] || '', DESIGN_WIDTH / 2, 150, 56, '#fff');
+    drawText(ctx, titles[this.phase] || '', AREA.x + AREA.w / 2, AREA.y - 72, 32, '#fff9d5');
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.strokeStyle = 'rgba(255, 249, 213, 0.95)';
     ctx.lineWidth = 4;
     ctx.setLineDash([14, 12]);
     ctx.beginPath();
@@ -191,7 +199,7 @@ export const calibrationScene = {
       });
     } else if (this.phase !== 'done') {
       ctx.globalAlpha = 0.85;
-      drawGlove(ctx, DESIGN_WIDTH / 2, AREA.y + AREA.h / 2 - 30, this.phase !== 'fist');
+      drawGlove(ctx, AREA.x + AREA.w / 2, AREA.y + AREA.h / 2 - 30, this.phase !== 'fist', assets);
       ctx.globalAlpha = 1;
     }
 
@@ -202,11 +210,11 @@ export const calibrationScene = {
       const progress = Math.min(1, (now - this.since) / holdTotal);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
       ctx.beginPath();
-      ctx.roundRect(DESIGN_WIDTH / 2 - 200, 210, 400, 18, 9);
+      ctx.roundRect(AREA.x + AREA.w / 2 - 200, AREA.y - 46, 400, 16, 8);
       ctx.fill();
       ctx.fillStyle = '#ffd166';
       ctx.beginPath();
-      ctx.roundRect(DESIGN_WIDTH / 2 - 200, 210, 400 * progress, 18, 9);
+      ctx.roundRect(AREA.x + AREA.w / 2 - 200, AREA.y - 46, 400 * progress, 16, 8);
       ctx.fill();
     }
   },

@@ -11,6 +11,8 @@
  */
 
 const VOICE_BASE = 'public/assets/audio/voice';
+const MUSIC_URL = 'public/assets/audio/music/happy-vibes.mp3';
+const MUSIC_VOLUME = 0.22;
 
 /** Arabic letter to its voice clip. @type {Record<string, string>} */
 export const LETTER_VOICE = {
@@ -40,6 +42,11 @@ export class AudioBus {
     this.voice = new Map();
     /** @type {Set<AudioBufferSourceNode>} */
     this.voices = new Set();
+    /** @type {AudioBufferSourceNode | null} */
+    this.musicSource = null;
+    /** @type {GainNode | null} */
+    this.musicGain = null;
+    this.musicMuted = false;
   }
 
   /**
@@ -70,6 +77,77 @@ export class AudioBus {
         }
       })
     );
+  }
+
+  /** Load and start the looping background music. */
+  async startMusic() {
+    if (!this.ctx || this.musicSource) {
+      return;
+    }
+    try {
+      const response = await fetch(MUSIC_URL);
+      if (!response.ok) {
+        throw new Error(`music: ${response.status}`);
+      }
+      const buffer = await this.ctx.decodeAudioData(await response.arrayBuffer());
+      const gain = this.ctx.createGain();
+      gain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME;
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(gain).connect(this.ctx.destination);
+      source.start();
+      this.musicGain = gain;
+      this.musicSource = source;
+    } catch (error) {
+      console.warn('Background music failed to load', error);
+    }
+  }
+
+  /** Toggle the music (not the voices or effects). */
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted;
+    if (this.musicGain) {
+      this.musicGain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME;
+    }
+    return this.musicMuted;
+  }
+
+  /** @returns {boolean} */
+  isMusicMuted() {
+    return this.musicMuted;
+  }
+
+  /** Play a short round of synthesized claps. */
+  playClap(count = 7) {
+    if (!this.ctx) {
+      return;
+    }
+    this.resume();
+    const now = this.ctx.currentTime;
+    for (let i = 0; i < count; i += 1) {
+      const start = now + i * 0.085 + Math.random() * 0.03;
+      const duration = 0.08;
+      const length = Math.floor(this.ctx.sampleRate * duration);
+      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < length; j += 1) {
+        data[j] = (Math.random() * 2 - 1) * (1 - j / length);
+      }
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1400 + Math.random() * 500;
+      filter.Q.value = 0.8;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.18 + Math.random() * 0.08, start + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      source.connect(filter).connect(gain).connect(this.ctx.destination);
+      source.start(start);
+      source.stop(start + duration + 0.01);
+    }
   }
 
   /** Try to start the audio context; harmless when already running. */

@@ -1,11 +1,11 @@
 /**
- * Final screen: shown after the three levels are completed.
- * Congratulates the player, shows the total score and celebrates.
+ * Final screen: wooden-banner overlay after the three levels.
  */
 
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
+import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
-const BUTTON = { x: 570, y: 640, w: 300, h: 76 };
+const BUTTON = { x: 570, y: 515, w: 300, h: 70 };
 
 const CONFETTI = ['#ffd166', '#f4a02e', '#ef476f', '#06d6a0', '#8ecae6'];
 
@@ -38,21 +38,14 @@ export const finalScene = {
     const bg = assets.background;
     const scale = DESIGN_WIDTH / bg.width;
     ctx.drawImage(bg, 0, -156, DESIGN_WIDTH, bg.height * scale);
-
-    ctx.fillStyle = 'rgba(20, 20, 20, 0.45)';
-    ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
-
     drawConfetti(ctx, now);
 
-    drawText(ctx, 'أحسنت!', DESIGN_WIDTH / 2, 260, 120, '#ffe9a8');
-    drawText(ctx, 'أكملت المستويات الثلاثة', DESIGN_WIDTH / 2, 380, 52, '#fff');
-    drawText(ctx, `النقاط: ${game.score}`, DESIGN_WIDTH / 2, 500, 72, '#ffd166');
-
-    ctx.fillStyle = '#f4a02e';
-    ctx.beginPath();
-    ctx.roundRect(BUTTON.x, BUTTON.y, BUTTON.w, BUTTON.h, 30);
-    ctx.fill();
-    drawText(ctx, 'ارجع للقائمة', BUTTON.x + BUTTON.w / 2, BUTTON.y + BUTTON.h / 2, 36, '#fff');
+    const panel = drawOverlayBase(ctx, assets);
+    const cx = panel.x + panel.w / 2;
+    drawText(ctx, 'أحسنت!', cx, panel.y + 82, 84, '#5b1a12');
+    drawText(ctx, 'أكملت المستويات الثلاثة', cx, panel.y + 160, 30, '#8a4b1f');
+    drawText(ctx, `النقاط: ${game.score}`, cx, panel.y + 225, 48, '#a85f2a');
+    drawPanelButton(ctx, BUTTON, 'ارجع للقائمة', 'gold');
   },
 
   /**

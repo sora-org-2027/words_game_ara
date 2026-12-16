@@ -10,10 +10,10 @@ import {
 } from '../src/core/state.js';
 
 describe('game state', () => {
-  it('starts on the splash screen with the first three levels open', () => {
+  it('starts on the splash screen with only the first level open', () => {
     const game = createGame();
     expect(game.state).toBe(GameState.SPLASH);
-    expect(game.unlockedLevels).toBe(3);
+    expect(game.unlockedLevels).toBe(1);
   });
 
   it('collects the word letters in order', () => {
@@ -54,8 +54,19 @@ describe('game state', () => {
     completeLevel(game);
     expect(game.state).toBe(GameState.PLAYING);
     expect(game.currentLevel).toBe(1);
-    expect(game.unlockedLevels).toBe(3);
+    expect(game.unlockedLevels).toBe(2);
     expect(startLevel(game, 1)).toBe(true);
+  });
+
+  it('unlocks level 3 after completing level 2', () => {
+    const game = createGame();
+    startLevel(game, 0);
+    for (const ch of LEVELS[0].word) pickLetter(game, ch);
+    completeLevel(game);
+    for (const ch of LEVELS[1].word) pickLetter(game, ch);
+    completeLevel(game);
+    expect(game.currentLevel).toBe(2);
+    expect(game.unlockedLevels).toBe(3);
   });
 
   it('blocks locked levels', () => {

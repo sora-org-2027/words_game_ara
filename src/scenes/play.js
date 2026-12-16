@@ -3,30 +3,30 @@
  *
  * The scene is the client's own design for the level: zoo background, the
  * animal, and the word board. Leaves carrying the letters fall from the
- * top of the screen and return at the top. The word on the board is
- * highlighted in place: collected letters get a marker and the next
- * letter gets a golden frame.
+ * top of the screen and return at the top. The word on the board glows:
+ * collected letters glow softly and the next letter pulses more brightly.
  */
 
 import { LEVELS } from '../core/levels.js';
-import { GameState } from '../core/state.js';
+import { LEAF_H, LEAF_W, createLeaves } from '../core/leaves.js';
+import { GameState, HEARTS_PER_LEVEL } from '../core/state.js';
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
-
-const LEAF_W = 116;
-const LEAF_H = 170;
-const LEAF_XS = [455, 632, 789, 951, 1120, 1265, 520, 700, 880];
-const FALL_SPEED = 34;
+import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
 const PAUSE_BUTTON = { x: DESIGN_WIDTH - 96, y: 24, w: 64, h: 64 };
 const PAUSE_BUTTONS = {
-  resume: { x: 530, y: 470, w: 190, h: 84 },
-  quit: { x: 760, y: 470, w: 190, h: 84 },
+  resume: { x: 340, y: 470, w: 220, h: 84 },
+  mute: { x: 610, y: 470, w: 220, h: 84 },
+  quit: { x: 880, y: 470, w: 220, h: 84 },
 };
 const CONFIRM_BUTTONS = {
   yes: { x: 500, y: 500, w: 180, h: 84 },
   no: { x: 760, y: 500, w: 180, h: 84 },
 };
-const GAME_OVER_BUTTONS = { repeat: PAUSE_BUTTONS.resume, quit: PAUSE_BUTTONS.quit };
+const GAME_OVER_BUTTONS = {
+  repeat: { x: 400, y: 470, w: 280, h: 84 },
+  quit: { x: 760, y: 470, w: 280, h: 84 },
+};
 
 /**
  * @param {CanvasRenderingContext2D} ctx
@@ -53,20 +53,6 @@ function heart(ctx, x, y, size, filled) {
     ctx.stroke();
   }
   ctx.restore();
-}
-
-/**
- * @param {CanvasRenderingContext2D} ctx
- * @param {{ x: number, y: number, w: number, h: number }} rect
- * @param {string} label
- * @param {string} color
- */
-function button(ctx, rect, label, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 22);
-  ctx.fill();
-  drawText(ctx, label, rect.x + rect.w / 2, rect.y + rect.h / 2, 32, '#fff');
 }
 
 export const playScene = {
@@ -99,12 +85,7 @@ export const playScene = {
   update(now, game) {
     if (game.currentLevel !== this.level) {
       this.level = game.currentLevel;
-      this.leaves = LEVELS[game.currentLevel].letters.map((letter, i) => ({
-        letter,
-        x: LEAF_XS[i % LEAF_XS.length],
-        y: -LEAF_H + ((i * 97) % 700),
-        speed: FALL_SPEED + (i % 3) * 6,
-      }));
+      this.leaves = createLeaves(LEVELS[game.currentLevel].letters);
       this.flying = null;
       this.shake = null;
       this.confirmQuit = false;
@@ -162,7 +143,32 @@ export const playScene = {
   /**
    * @param {number} x
    * @param {number} y
-   * @returns {'repeat' | 'resume' | 'quit' | 'confirm-yes' | 'confirm-no' | null}
+   * @returns {'resume' | 'quit' | null}
+   */
+  hitGameOver(x, y) {
+    if (
+      x >= GAME_OVER_BUTTONS.repeat.x &&
+      x <= GAME_OVER_BUTTONS.repeat.x + GAME_OVER_BUTTONS.repeat.w &&
+      y >= GAME_OVER_BUTTONS.repeat.y &&
+      y <= GAME_OVER_BUTTONS.repeat.y + GAME_OVER_BUTTONS.repeat.h
+    ) {
+      return 'resume';
+    }
+    if (
+      x >= GAME_OVER_BUTTONS.quit.x &&
+      x <= GAME_OVER_BUTTONS.quit.x + GAME_OVER_BUTTONS.quit.w &&
+      y >= GAME_OVER_BUTTONS.quit.y &&
+      y <= GAME_OVER_BUTTONS.quit.y + GAME_OVER_BUTTONS.quit.h
+    ) {
+      return 'quit';
+    }
+    return null;
+  },
+
+  /**
+   * @param {number} x
+   * @param {number} y
+   * @returns {'resume' | 'mute' | 'quit' | 'confirm-yes' | 'confirm-no' | null}
    */
   hitPaused(x, y) {
     if (this.confirmQuit) {
@@ -175,7 +181,7 @@ export const playScene = {
     }
     for (const [name, rect] of Object.entries(PAUSE_BUTTONS)) {
       if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) {
-        return /** @type {'resume' | 'quit'} */ (name);
+        return /** @type {'resume' | 'mute' | 'quit'} */ (name);
       }
     }
     return null;
@@ -208,8 +214,9 @@ export const playScene = {
    * @param {{ currentLevel: number, collectedLetters: string[], state: string, score: number, hearts: number }} game
    * @param {{ x: number, y: number } | null} cursor
    * @param {number} now
+   * @param {boolean} musicMuted
    */
-  draw(ctx, assets, game, cursor, now) {
+  draw(ctx, assets, game, cursor, now, musicMuted) {
     const level = LEVELS[game.currentLevel];
     const scene = assets[`level${game.currentLevel + 1}`];
     ctx.drawImage(scene, 0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
@@ -240,7 +247,7 @@ export const playScene = {
       drawFlyingLeaf(ctx, assets, this.flying, targetBox, now);
     }
 
-    drawWordProgress(ctx, level, game);
+    drawWordProgress(ctx, level, game, now);
     drawHud(ctx, game);
 
     if (this.feedback) {
@@ -248,18 +255,17 @@ export const playScene = {
     }
 
     if (game.state === GameState.LEVEL_COMPLETE) {
-      ctx.fillStyle = 'rgba(20, 20, 20, 0.45)';
-      ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
-      drawText(ctx, 'أحسنت!', DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2 - 40, 110, '#ffe9a8');
-      drawText(ctx, 'اقبض يدك للمتابعة', DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2 + 60, 36, '#fff');
+      const panel = drawOverlayBase(ctx, assets);
+      drawText(ctx, 'أحسنت!', panel.x + panel.w / 2, panel.y + 125, 96, '#5b1a12');
+      drawText(ctx, 'اقبض يدك للمتابعة', panel.x + panel.w / 2, panel.y + 235, 34, '#8a4b1f');
     }
 
     if (game.state === GameState.GAME_OVER) {
-      drawGameOver(ctx);
+      drawGameOver(ctx, assets);
     }
 
     if (game.state === GameState.PAUSED) {
-      drawPaused(ctx, this.confirmQuit);
+      drawPaused(ctx, assets, this.confirmQuit, musicMuted);
     }
   },
 };
@@ -292,29 +298,63 @@ function drawFlyingLeaf(ctx, assets, flying, targetBox, now) {
 }
 
 /**
- * Highlight the progress on the word that is already painted on the
- * board: collected letters get a marker, the next letter gets a golden
- * frame. The boxes come from the design, right to left.
+ * Highlight the progress on the word that is painted on the board with a
+ * soft golden glow instead of boxes. Collected letters glow steadily; the
+ * next letter pulses more brightly. The boxes come from the design.
  * @param {CanvasRenderingContext2D} ctx
  * @param {{ letterBoxes: number[][] }} level
  * @param {{ collectedLetters: string[] }} game
+ * @param {number} now
  */
-function drawWordProgress(ctx, level, game) {
+function drawWordProgress(ctx, level, game, now) {
+  const collected = game.collectedLetters.length;
   for (let i = 0; i < level.letterBoxes.length; i += 1) {
-    const [x0, y0, x1, y1] = level.letterBoxes[i];
-    if (i < game.collectedLetters.length) {
-      ctx.fillStyle = 'rgba(255, 249, 214, 0.45)';
-      ctx.beginPath();
-      ctx.roundRect(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6, 10);
-      ctx.fill();
-    } else if (i === game.collectedLetters.length) {
-      ctx.strokeStyle = '#ffd166';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.roundRect(x0 - 5, y0 - 5, x1 - x0 + 10, y1 - y0 + 10, 12);
-      ctx.stroke();
+    if (i < collected) {
+      drawGlow(ctx, level.letterBoxes[i], 0.9);
+    } else if (i === collected) {
+      const pulse = 1.05 + 0.3 * Math.sin(now / 240);
+      drawGlow(ctx, level.letterBoxes[i], pulse);
     }
   }
+}
+
+/**
+ * Soft golden radial glow over one letter box.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number[]} box
+ * @param {number} strength
+ */
+function drawGlow(ctx, box, strength) {
+  const [x0, y0, x1, y1] = box;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const rx = (x1 - x0) * 1.25;
+  const ry = (y1 - y0) * 0.95;
+  const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+  gradient.addColorStop(0, `rgba(255, 246, 190, ${Math.min(1, 0.9 * strength)})`);
+  gradient.addColorStop(0.45, `rgba(255, 212, 90, ${Math.min(1, 0.58 * strength)})`);
+  gradient.addColorStop(1, 'rgba(255, 190, 50, 0)');
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ x: number, y: number, w: number, h: number }} rect
+ */
+function woodPlank(ctx, rect) {
+  ctx.fillStyle = '#8a4b1f';
+  ctx.beginPath();
+  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#f4b63f';
+  ctx.lineWidth = 5;
+  ctx.stroke();
 }
 
 /**
@@ -322,16 +362,16 @@ function drawWordProgress(ctx, level, game) {
  * @param {{ score: number, hearts: number }} game
  */
 function drawHud(ctx, game) {
-  drawText(ctx, `النقاط: ${game.score}`, 140, 52, 30, '#fff');
-  for (let i = 0; i < 5; i += 1) {
+  woodPlank(ctx, { x: 20, y: 18, w: 245, h: 64 });
+  drawText(ctx, `النقاط: ${game.score}`, 142, 52, 30, '#fff9d5');
+
+  woodPlank(ctx, { x: DESIGN_WIDTH - 330, y: 18, w: 200, h: 64 });
+  for (let i = 0; i < HEARTS_PER_LEVEL; i += 1) {
     heart(ctx, DESIGN_WIDTH - 160 - i * 46, 52, 34, i < game.hearts);
   }
 
-  ctx.fillStyle = 'rgba(20, 20, 20, 0.35)';
-  ctx.beginPath();
-  ctx.roundRect(PAUSE_BUTTON.x, PAUSE_BUTTON.y, PAUSE_BUTTON.w, PAUSE_BUTTON.h, 16);
-  ctx.fill();
-  ctx.strokeStyle = '#fff';
+  woodPlank(ctx, PAUSE_BUTTON);
+  ctx.strokeStyle = '#fff9d5';
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -345,32 +385,41 @@ function drawHud(ctx, game) {
 
 /**
  * @param {CanvasRenderingContext2D} ctx
+ * @param {Record<string, HTMLImageElement>} assets
  */
-function drawGameOver(ctx) {
-  ctx.fillStyle = 'rgba(20, 20, 20, 0.55)';
-  ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
-  drawText(ctx, 'انتهت المحاولات', DESIGN_WIDTH / 2, 330, 80, '#ffe9a8');
-  drawText(ctx, 'ماذا تريد أن تفعل؟', DESIGN_WIDTH / 2, 420, 38, '#fff');
-  button(ctx, GAME_OVER_BUTTONS.repeat, 'أعد المستوى', '#f4a02e');
-  button(ctx, GAME_OVER_BUTTONS.quit, 'اختر مستوى', '#5b3a1e');
+function drawGameOver(ctx, assets) {
+  const panel = drawOverlayBase(ctx, assets);
+  const cx = panel.x + panel.w / 2;
+  drawText(ctx, 'انتهت المحاولات', cx, panel.y + 90, 70, '#5b1a12');
+  drawText(ctx, 'ماذا تريد أن تفعل؟', cx, panel.y + 170, 32, '#8a4b1f');
+  drawPanelButton(ctx, GAME_OVER_BUTTONS.repeat, 'أعد المستوى', 'gold');
+  drawPanelButton(ctx, GAME_OVER_BUTTONS.quit, 'اختر مستوى', 'brown');
 }
 
 /**
  * @param {CanvasRenderingContext2D} ctx
+ * @param {Record<string, HTMLImageElement>} assets
  * @param {boolean} confirmQuit
+ * @param {boolean} musicMuted
  */
-function drawPaused(ctx, confirmQuit) {
-  ctx.fillStyle = 'rgba(20, 20, 20, 0.6)';
-  ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+function drawPaused(ctx, assets, confirmQuit, musicMuted) {
+  const panel = drawOverlayBase(ctx, assets);
+  const cx = panel.x + panel.w / 2;
   if (!confirmQuit) {
-    drawText(ctx, 'اللعبة متوقفة', DESIGN_WIDTH / 2, 330, 84, '#ffe9a8');
-    drawText(ctx, 'أعد يدك واقبض للمتابعة', DESIGN_WIDTH / 2, 420, 34, '#fff');
-    button(ctx, PAUSE_BUTTONS.resume, 'متابعة', '#f4a02e');
-    button(ctx, PAUSE_BUTTONS.quit, 'الخروج إلى القائمة', '#5b3a1e');
+    drawText(ctx, 'اللعبة متوقفة', cx, panel.y + 80, 72, '#5b1a12');
+    drawText(ctx, 'أعد يدك واقبض للمتابعة', cx, panel.y + 160, 30, '#8a4b1f');
+    drawPanelButton(ctx, PAUSE_BUTTONS.resume, 'متابعة', 'gold');
+    drawPanelButton(
+      ctx,
+      PAUSE_BUTTONS.mute,
+      musicMuted ? 'تشغيل الموسيقى' : 'كتم الموسيقى',
+      'brown'
+    );
+    drawPanelButton(ctx, PAUSE_BUTTONS.quit, 'القائمة', 'brown');
     return;
   }
-  drawText(ctx, 'هل تريد الخروج؟', DESIGN_WIDTH / 2, 330, 84, '#ffe9a8');
-  drawText(ctx, 'ستفقد نقاط هذا المستوى', DESIGN_WIDTH / 2, 420, 34, '#fff');
-  button(ctx, CONFIRM_BUTTONS.yes, 'نعم', '#ef476f');
-  button(ctx, CONFIRM_BUTTONS.no, 'لا', '#5b3a1e');
+  drawText(ctx, 'هل تريد الخروج؟', cx, panel.y + 80, 72, '#5b1a12');
+  drawText(ctx, 'ستفقد نقاط هذا المستوى', cx, panel.y + 160, 30, '#8a4b1f');
+  drawPanelButton(ctx, CONFIRM_BUTTONS.yes, 'نعم', 'red');
+  drawPanelButton(ctx, CONFIRM_BUTTONS.no, 'لا', 'brown');
 }

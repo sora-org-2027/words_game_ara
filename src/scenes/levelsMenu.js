@@ -1,52 +1,40 @@
 /**
- * Levels menu: the wooden signboard from the design.
+ * Levels menu: the client's levels board.
  *
- * Six levels are shown. Levels 1 to 3 are open; levels 4 to 6 show a
- * padlock. Catching an open number starts that level.
+ * The board shows levels 1 to 6. Levels unlock in order: 1 is open at the
+ * start, 2 opens after level 1, 3 after level 2; levels 4 to 6 stay locked.
  */
 
-import { DESIGN_WIDTH, drawText } from '../render/draw.js';
+import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../render/draw.js';
 
-const BOARD = { x: 420, y: 300, w: 600, h: 370 };
-const SLOT = { w: 130, h: 110 };
-const COLUMNS = 3;
-const ROWS = 2;
-const SHOWN_LEVELS = 6;
-
-/**
- * Slot rectangle for a level index.
- * @param {number} index
- * @returns {{ x: number, y: number, w: number, h: number }}
- */
-function slotRect(index) {
-  const col = index % COLUMNS;
-  const row = Math.floor(index / COLUMNS);
-  const gapX = (BOARD.w - COLUMNS * SLOT.w) / (COLUMNS + 1);
-  const gapY = 50;
-  return {
-    x: BOARD.x + gapX + col * (SLOT.w + gapX),
-    y: BOARD.y + 50 + row * (SLOT.h + gapY),
-    w: SLOT.w,
-    h: SLOT.h,
-  };
-}
+/** Hit boxes for the three playable level numbers on the board. */
+const LEVEL_BOXES = [
+  { x: 405, y: 150, w: 125, h: 270 },
+  { x: 655, y: 150, w: 125, h: 270 },
+  { x: 928, y: 150, w: 125, h: 270 },
+];
 
 /**
  * @param {CanvasRenderingContext2D} ctx
- * @param {number} x
- * @param {number} y
- * @param {number} size
+ * @param {{ x: number, y: number, w: number, h: number }} box
+ * @param {number} strength
  */
-function padlock(ctx, x, y, size) {
-  ctx.strokeStyle = '#6b4a28';
-  ctx.lineWidth = size * 0.16;
+function numberGlow(ctx, box, strength) {
+  const cx = box.x + box.w / 2;
+  const cy = box.y + box.h / 2;
+  const rx = box.w * 0.95;
+  const ry = box.h * 0.62;
+  const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+  gradient.addColorStop(0, `rgba(255, 246, 190, ${Math.min(1, 0.55 * strength)})`);
+  gradient.addColorStop(0.5, `rgba(255, 212, 90, ${Math.min(1, 0.35 * strength)})`);
+  gradient.addColorStop(1, 'rgba(255, 190, 50, 0)');
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = gradient;
   ctx.beginPath();
-  ctx.arc(x, y - size * 0.28, size * 0.32, Math.PI, 0);
-  ctx.stroke();
-  ctx.fillStyle = '#6b4a28';
-  ctx.beginPath();
-  ctx.roundRect(x - size * 0.42, y - size * 0.05, size * 0.84, size * 0.62, size * 0.12);
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
 }
 
 export const levelsMenuScene = {
@@ -57,63 +45,19 @@ export const levelsMenuScene = {
    * @param {{ x: number, y: number } | null} cursor
    */
   draw(ctx, assets, game, cursor) {
-    const bg = assets.background;
-    const scale = DESIGN_WIDTH / bg.width;
-    ctx.drawImage(bg, 0, -156, DESIGN_WIDTH, bg.height * scale);
+    const unlocked = Math.max(1, Math.min(3, game.unlockedLevels));
+    ctx.drawImage(assets[`uiLevels${unlocked}`], 0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
 
-    ctx.fillStyle = 'rgba(20, 20, 20, 0.3)';
-    ctx.fillRect(0, 0, DESIGN_WIDTH, 810);
-
-    ctx.fillStyle = '#b5793f';
-    ctx.beginPath();
-    ctx.roundRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 26);
-    ctx.fill();
-    ctx.strokeStyle = '#5b3a1e';
-    ctx.lineWidth = 10;
-    ctx.stroke();
-
-    for (let i = 0; i < ROWS + 1; i += 1) {
-      const y = BOARD.y + 30 + (i * (BOARD.h - 60)) / ROWS;
-      ctx.strokeStyle = 'rgba(91, 58, 30, 0.25)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(BOARD.x + 18, y);
-      ctx.lineTo(BOARD.x + BOARD.w - 18, y);
-      ctx.stroke();
-    }
-
-    drawText(ctx, 'اختر المستوى', DESIGN_WIDTH / 2, BOARD.y - 60, 60, '#fff');
-
-    for (let i = 0; i < SHOWN_LEVELS; i += 1) {
-      const rect = slotRect(i);
-      const open = i < game.unlockedLevels;
+    for (let i = 0; i < unlocked; i += 1) {
+      const box = LEVEL_BOXES[i];
       const hovered =
-        open &&
         cursor !== null &&
-        cursor.x >= rect.x &&
-        cursor.x <= rect.x + rect.w &&
-        cursor.y >= rect.y &&
-        cursor.y <= rect.y + rect.h;
-
-      ctx.fillStyle = open ? (hovered ? '#f4a02e' : '#f8e7c9') : 'rgba(248, 231, 201, 0.45)';
-      ctx.beginPath();
-      ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 18);
-      ctx.fill();
-      ctx.strokeStyle = '#5b3a1e';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      drawText(
-        ctx,
-        String(i + 1),
-        rect.x + rect.w / 2,
-        rect.y + rect.h / 2,
-        open ? 56 : 46,
-        open ? '#5b3a1e' : 'rgba(91, 58, 30, 0.55)'
-      );
-
-      if (!open) {
-        padlock(ctx, rect.x + rect.w - 26, rect.y + rect.h - 30, 26);
+        cursor.x >= box.x &&
+        cursor.x <= box.x + box.w &&
+        cursor.y >= box.y &&
+        cursor.y <= box.y + box.h;
+      if (hovered) {
+        numberGlow(ctx, box, 1.1);
       }
     }
   },
@@ -125,12 +69,10 @@ export const levelsMenuScene = {
    * @returns {number | null} the level index to start, or null
    */
   hit(x, y, game) {
-    for (let i = 0; i < SHOWN_LEVELS; i += 1) {
-      if (i >= game.unlockedLevels) {
-        continue;
-      }
-      const rect = slotRect(i);
-      if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) {
+    const unlocked = Math.min(3, game.unlockedLevels);
+    for (let i = 0; i < unlocked; i += 1) {
+      const box = LEVEL_BOXES[i];
+      if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
         return i;
       }
     }

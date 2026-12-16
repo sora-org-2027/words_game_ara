@@ -42,7 +42,7 @@ describe('scoring and hearts', () => {
     expect(result.correct).toBe(true);
     expect(result.points).toBe(5);
     expect(game.score).toBe(5);
-    expect(game.hearts).toBe(5);
+    expect(game.hearts).toBe(3);
   });
 
   it('awards 1 point and one heart for a letter caught after a wrong catch', () => {
@@ -52,7 +52,7 @@ describe('scoring and hearts', () => {
     const wrong = wrongLetterFor(0);
     const wrongResult = pickLetter(game, wrong);
     expect(wrongResult.correct).toBe(false);
-    expect(game.hearts).toBe(4);
+    expect(game.hearts).toBe(2);
     const correct = pickLetter(game, expected);
     expect(correct.points).toBe(1);
     expect(game.score).toBe(1);
@@ -62,7 +62,7 @@ describe('scoring and hearts', () => {
     const game = createGame();
     startLevel(game, 0);
     const wrong = wrongLetterFor(0);
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       pickLetter(game, wrong);
     }
     expect(game.hearts).toBe(0);
@@ -77,13 +77,13 @@ describe('scoring and hearts', () => {
     pickLetter(game, LEVELS[0].word[0]);
     expect(game.score).toBe(45);
     const wrong = wrongLetterFor(1);
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       pickLetter(game, wrong);
     }
     expect(game.state).toBe(GameState.GAME_OVER);
     repeatLevel(game);
     expect(game.state).toBe(GameState.PLAYING);
-    expect(game.hearts).toBe(5);
+    expect(game.hearts).toBe(3);
     expect(game.score).toBe(40);
   });
 
@@ -94,7 +94,7 @@ describe('scoring and hearts', () => {
     pickLetter(game, LEVELS[0].word[0]);
     expect(game.score).toBe(45);
     const wrong = wrongLetterFor(1);
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       pickLetter(game, wrong);
     }
     quitToMenu(game);
@@ -123,6 +123,6 @@ describe('scoring and hearts', () => {
     completeLevel(game);
     expect(game.state).toBe(GameState.PLAYING);
     expect(game.currentLevel).toBe(1);
-    expect(game.hearts).toBe(5);
+    expect(game.hearts).toBe(3);
   });
 });

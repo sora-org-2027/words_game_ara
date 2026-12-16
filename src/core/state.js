@@ -5,7 +5,7 @@
  * level-complete, game-over, final.
  *
  * Rules:
- * - The player starts each level with five hearts.
+ * - The player starts each level with three hearts.
  * - Each letter of the word is a separate chance: a correct catch on the
  *   first try for that letter earns 5 points, otherwise 1 point.
  * - Each wrong catch costs one heart. At zero hearts it is game over, and
@@ -27,7 +27,7 @@ export const GameState = Object.freeze({
   FINAL: 'final',
 });
 
-export const HEARTS_PER_LEVEL = 5;
+export const HEARTS_PER_LEVEL = 3;
 
 /**
  * Create a fresh game.
@@ -48,7 +48,7 @@ export function createGame() {
   return {
     state: GameState.SPLASH,
     currentLevel: 0,
-    unlockedLevels: 3,
+    unlockedLevels: 1,
     collectedLetters: [],
     hearts: HEARTS_PER_LEVEL,
     score: 0,
