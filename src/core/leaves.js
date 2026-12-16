@@ -28,8 +28,18 @@ export function shuffle(items, random = Math.random) {
 }
 
 /**
- * Build the leaves of a level: shuffled letters, spread across the width
- * and staggered down the screen.
+ * A random x position for a leaf, across the whole screen width.
+ * @param {() => number} random
+ * @returns {number}
+ */
+export function randomLeafX(random = Math.random) {
+  const margin = 32;
+  return margin + random() * (DESIGN_WIDTH - LEAF_W - margin * 2);
+}
+
+/**
+ * Build the leaves of a level: shuffled letters at random independent
+ * x and y positions, spread over the screen so they never form a line.
  * @param {string[]} letters
  * @param {() => number} random
  * @returns {Array<{ letter: string, x: number, y: number, speed: number }>}
@@ -40,17 +50,25 @@ export function createLeaves(letters, random = Math.random) {
   const margin = 32;
   const usable = DESIGN_WIDTH - LEAF_W - margin * 2;
   const laneStep = count > 1 ? usable / (count - 1) : 0;
-  const jitterLimit = Math.min(26, laneStep * 0.28);
+  const jitterLimit = Math.min(26, laneStep * 0.3);
   const ySpan = DESIGN_HEIGHT + LEAF_H;
+  const lanes = shuffle(
+    Array.from({ length: count }, (_, i) => i),
+    random
+  );
+  const rows = shuffle(
+    Array.from({ length: count }, (_, i) => i),
+    random
+  );
 
   return shuffled.map((letter, index) => {
     const jitter = (random() - 0.5) * 2 * jitterLimit;
     const x = Math.max(
       margin,
-      Math.min(DESIGN_WIDTH - LEAF_W - margin, margin + index * laneStep + jitter)
+      Math.min(DESIGN_WIDTH - LEAF_W - margin, margin + lanes[index] * laneStep + jitter)
     );
-    const y = -LEAF_H + ((index + 0.5) * ySpan) / count + (random() - 0.5) * 30;
-    const speed = FALL_SPEED + (index % 3) * 7 + random() * 4;
+    const y = -LEAF_H + ((rows[index] + 0.5) * ySpan) / count + (random() - 0.5) * 35;
+    const speed = FALL_SPEED + random() * 12;
     return { letter, x, y, speed };
   });
 }

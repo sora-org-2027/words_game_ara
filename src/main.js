@@ -257,10 +257,10 @@ async function boot() {
         audio.playLetter(leaf.letter);
         playScene.onCorrect(leaf.letter, leaf.x, leaf.y, now);
         if (result.done) {
+          audio.playClap();
           playLater(AUDIO_DELAY_MS.levelEffect, () => {
             if (game.state === GameState.LEVEL_COMPLETE) {
               audio.playEffect('level');
-              audio.playClap();
             }
           });
           playLater(AUDIO_DELAY_MS.levelVoice, () => {

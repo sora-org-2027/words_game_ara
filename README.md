@@ -88,7 +88,7 @@
 ## الحقوق
 
 - التصميم والرسومات: تصميم العميل، ملك العميل.
-- مؤشر اليد: Videoplasty عبر Wikimedia Commons (CC0).
+- مؤشر اليد: رسومات اليد المرفقة من المشروع (gemini_assets).
 - الموسيقى: "Happy Vibes" لـ Ruskerdax (CC0).
 - المؤثرات الصوتية والتصفيق: مولدة في المتصفح (Web Audio).
 - الخط: Cairo (OFL)، والتتبع: MediaPipe (Apache 2.0).

@@ -8,7 +8,7 @@
  */
 
 import { LEVELS } from '../core/levels.js';
-import { LEAF_H, LEAF_W, createLeaves } from '../core/leaves.js';
+import { FALL_SPEED, LEAF_H, LEAF_W, createLeaves, randomLeafX } from '../core/leaves.js';
 import { GameState, HEARTS_PER_LEVEL } from '../core/state.js';
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
 import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
@@ -101,6 +101,8 @@ export const playScene = {
       leaf.y += (leaf.speed * dt) / 1000;
       if (leaf.y > DESIGN_HEIGHT) {
         leaf.y = -LEAF_H;
+        leaf.x = randomLeafX();
+        leaf.speed = FALL_SPEED + Math.random() * 12;
       }
     }
   },

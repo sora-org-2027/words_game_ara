@@ -119,8 +119,8 @@ are extracted from the same design: the title board splash, the setup page,
 the one-player position setup, the levels board with three unlock variants,
 and the wooden banner used by every overlay. The falling leaves use the
 clean leaf image. The progress highlight is a golden glow using the exact
-per-letter boxes extracted from the design PDF. The hand cursor is a CC0
-natural hand pair (Videoplasty, Wikimedia Commons), shown from the back.
+per-letter boxes extracted from the design PDF. The hand cursor is the natural back-of-hand pair from the developer's
+`gemini_assets` (open hand and fist).
 The artwork belongs to the client and is not licensed for reuse.
 
 ## Voice

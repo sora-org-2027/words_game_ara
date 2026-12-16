@@ -119,7 +119,7 @@ export class AudioBus {
   }
 
   /** Play a short round of synthesized claps. */
-  playClap(count = 7) {
+  playClap(count = 9) {
     if (!this.ctx) {
       return;
     }
@@ -127,7 +127,7 @@ export class AudioBus {
     const now = this.ctx.currentTime;
     for (let i = 0; i < count; i += 1) {
       const start = now + i * 0.085 + Math.random() * 0.03;
-      const duration = 0.08;
+      const duration = 0.09;
       const length = Math.floor(this.ctx.sampleRate * duration);
       const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -138,11 +138,11 @@ export class AudioBus {
       source.buffer = buffer;
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.value = 1400 + Math.random() * 500;
+      filter.frequency.value = 1100 + Math.random() * 500;
       filter.Q.value = 0.8;
       const gain = this.ctx.createGain();
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.18 + Math.random() * 0.08, start + 0.005);
+      gain.gain.linearRampToValueAtTime(0.4 + Math.random() * 0.16, start + 0.005);
       gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
       source.connect(filter).connect(gain).connect(this.ctx.destination);
       source.start(start);
