@@ -85,6 +85,9 @@ async function boot() {
       phase: calibrationScene.phase,
       audioClips: audio.voice.size,
       musicMuted: audio.isMusicMuted(),
+      musicMode: audio.getMusicMode(),
+      musicBuffers: audio.musicBuffers.size,
+      sampleClips: audio.samples.size,
       leaves: playScene.leaves.map((leaf) => ({
         letter: leaf.letter,
         x: leaf.x + 58,
@@ -162,6 +165,8 @@ async function boot() {
       if (level !== null) {
         clearAudioTimers();
         audio.stopVoices();
+        audio.stopSamples();
+        audio.setMusicMode('gameplay');
         playScene.reset();
         startLevel(game, level);
         playLater(AUDIO_DELAY_MS.levelStart, () => {
@@ -175,20 +180,22 @@ async function boot() {
     if (game.state === GameState.LEVEL_COMPLETE) {
       clearAudioTimers();
       audio.stopVoices();
+      audio.stopSamples();
       completeLevel(game);
       playScene.reset();
       const nextState = /** @type {string} */ (game.state);
       if (nextState === GameState.PLAYING) {
+        audio.setMusicMode('gameplay');
         playLater(AUDIO_DELAY_MS.nextLevel, () => {
           if (game.state === GameState.PLAYING) {
             audio.playWord(game.currentLevel);
           }
         });
       } else if (nextState === GameState.FINAL) {
+        audio.setMusicMode('celebration');
         playLater(AUDIO_DELAY_MS.final, () => {
           if (game.state === GameState.FINAL) {
-            audio.playEffect('final');
-            audio.playClap();
+            audio.playApplause();
           }
         });
       }
@@ -199,6 +206,8 @@ async function boot() {
       if (option === 'resume') {
         clearAudioTimers();
         audio.stopVoices();
+        audio.stopSamples();
+        audio.setMusicMode('gameplay');
         repeatLevel(game);
         playScene.reset();
         playLater(AUDIO_DELAY_MS.levelStart, () => {
@@ -209,6 +218,8 @@ async function boot() {
       } else if (option === 'quit') {
         clearAudioTimers();
         audio.stopVoices();
+        audio.stopSamples();
+        audio.setMusicMode('gameplay');
         quitToMenu(game);
         playScene.reset();
       }
@@ -237,6 +248,8 @@ async function boot() {
       if (finalScene.hit(x, y)) {
         clearAudioTimers();
         audio.stopVoices();
+        audio.stopSamples();
+        audio.setMusicMode('gameplay');
         game.state = GameState.MENU;
       }
       return;
@@ -253,25 +266,29 @@ async function boot() {
       if (result.correct) {
         clearAudioTimers();
         audio.stopVoices();
+        audio.stopSamples();
         audio.playEffect('catch');
         audio.playLetter(leaf.letter);
         playScene.onCorrect(leaf.letter, leaf.x, leaf.y, now);
         if (result.done) {
-          audio.playClap();
-          playLater(AUDIO_DELAY_MS.levelEffect, () => {
-            if (game.state === GameState.LEVEL_COMPLETE) {
-              audio.playEffect('level');
-            }
-          });
+          audio.setMusicMode('celebration');
+          audio.playApplause();
           playLater(AUDIO_DELAY_MS.levelVoice, () => {
             if (game.state === GameState.LEVEL_COMPLETE) {
               audio.playPhrase('well_done');
+            }
+          });
+        } else {
+          playLater(220, () => {
+            if (game.state === GameState.PLAYING) {
+              audio.playSoloClap();
             }
           });
         }
       } else if (result.reason === 'wrong-order') {
         clearAudioTimers();
         audio.stopVoices();
+        audio.stopSamples();
         audio.playEffect('wrong');
         playLater(AUDIO_DELAY_MS.wrongVoice, () => {
           if (game.state === GameState.PLAYING || game.state === GameState.GAME_OVER) {

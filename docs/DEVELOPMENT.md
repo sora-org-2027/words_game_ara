@@ -131,11 +131,13 @@ important rule: the pipeline applies its own tashkeel to any text with fewer
 than three harakat, which can change short names; every clip disables that
 (`force_tashkeel=False`) and spells the harakat out.
 
-The effects and the clapping are synthesized with the Web Audio API; there
-are no effect files. Background music is "Happy Vibes" by Ruskerdax (CC0),
-loaded from `public/assets/audio/music/happy-vibes.mp3`. It starts with the
-splash, plays at a low volume through the game, and the pause menu can mute
-or unmute the music only.
+The short effects are synthesized with the Web Audio API. Gameplay music is
+"Happy Vibes" by Ruskerdax (CC0) from `public/assets/audio/music/happy-vibes.mp3`;
+it starts with the splash. A separate celebration loop, "Happy Clappy Loop"
+by OwlishMedia (CC0), takes over on level complete and the final screen,
+together with recorded applause. A short recorded solo clap plays on each
+correct letter. The pause menu mutes or unmutes all music only; voices and
+effects are unaffected.
 
 ## Hidden test switch
 

@@ -10,6 +10,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../render/draw.js';
 export const LEAF_W = 116;
 export const LEAF_H = 170;
 export const FALL_SPEED = 34;
+const EDGE_MARGIN = 90;
 
 /**
  * Fisher-Yates shuffle.
@@ -33,8 +34,7 @@ export function shuffle(items, random = Math.random) {
  * @returns {number}
  */
 export function randomLeafX(random = Math.random) {
-  const margin = 32;
-  return margin + random() * (DESIGN_WIDTH - LEAF_W - margin * 2);
+  return EDGE_MARGIN + random() * (DESIGN_WIDTH - LEAF_W - EDGE_MARGIN * 2);
 }
 
 /**
@@ -47,7 +47,7 @@ export function randomLeafX(random = Math.random) {
 export function createLeaves(letters, random = Math.random) {
   const count = letters.length;
   const shuffled = shuffle(letters, random);
-  const margin = 32;
+  const margin = EDGE_MARGIN;
   const usable = DESIGN_WIDTH - LEAF_W - margin * 2;
   const laneStep = count > 1 ? usable / (count - 1) : 0;
   const jitterLimit = Math.min(26, laneStep * 0.3);

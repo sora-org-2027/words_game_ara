@@ -11,8 +11,11 @@
  */
 
 const VOICE_BASE = 'public/assets/audio/voice';
-const MUSIC_URL = 'public/assets/audio/music/happy-vibes.mp3';
-const MUSIC_VOLUME = 0.22;
+const GAMEPLAY_MUSIC_URL = 'public/assets/audio/music/happy-vibes.mp3';
+const CELEBRATION_MUSIC_URL = 'public/assets/audio/music/celebration.mp3';
+const APPLAUSE_URL = 'public/assets/audio/sfx/applause.mp3';
+const CORRECT_CLAP_URL = 'public/assets/audio/sfx/clap-correct.mp3';
+const MUSIC_VOLUME = { gameplay: 0.2, celebration: 0.3 };
 
 /** Arabic letter to its voice clip. @type {Record<string, string>} */
 export const LETTER_VOICE = {
@@ -42,11 +45,19 @@ export class AudioBus {
     this.voice = new Map();
     /** @type {Set<AudioBufferSourceNode>} */
     this.voices = new Set();
+    /** @type {Map<string, AudioBuffer>} */
+    this.musicBuffers = new Map();
+    /** @type {'none' | 'gameplay' | 'celebration'} */
+    this.musicMode = 'none';
     /** @type {AudioBufferSourceNode | null} */
     this.musicSource = null;
     /** @type {GainNode | null} */
     this.musicGain = null;
     this.musicMuted = false;
+    /** @type {Map<string, AudioBuffer>} */
+    this.samples = new Map();
+    /** @type {Set<AudioBufferSourceNode>} */
+    this.sampleSources = new Set();
   }
 
   /**
@@ -79,37 +90,104 @@ export class AudioBus {
     );
   }
 
-  /** Load and start the looping background music. */
+  /** Load the two music loops and the clapping samples, then start gameplay music. */
   async startMusic() {
-    if (!this.ctx || this.musicSource) {
+    if (!this.ctx || this.musicGain) {
       return;
     }
-    try {
-      const response = await fetch(MUSIC_URL);
-      if (!response.ok) {
-        throw new Error(`music: ${response.status}`);
+    const ctx = this.ctx;
+    const gain = ctx.createGain();
+    gain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME.gameplay;
+    gain.connect(ctx.destination);
+    this.musicGain = gain;
+
+    /**
+     * @param {string} url
+     * @returns {Promise<AudioBuffer | null>}
+     */
+    const load = async (url) => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`${url}: ${response.status}`);
+        }
+        return await ctx.decodeAudioData(await response.arrayBuffer());
+      } catch (error) {
+        console.warn('Audio file failed to load', url, error);
+        return null;
       }
-      const buffer = await this.ctx.decodeAudioData(await response.arrayBuffer());
-      const gain = this.ctx.createGain();
-      gain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME;
-      const source = this.ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.connect(gain).connect(this.ctx.destination);
-      source.start();
-      this.musicGain = gain;
-      this.musicSource = source;
-    } catch (error) {
-      console.warn('Background music failed to load', error);
+    };
+
+    const [gameplay, celebration, applause, clap] = await Promise.all([
+      load(GAMEPLAY_MUSIC_URL),
+      load(CELEBRATION_MUSIC_URL),
+      load(APPLAUSE_URL),
+      load(CORRECT_CLAP_URL),
+    ]);
+    if (gameplay) this.musicBuffers.set('gameplay', gameplay);
+    if (celebration) this.musicBuffers.set('celebration', celebration);
+    if (applause) this.samples.set('applause', applause);
+    if (clap) this.samples.set('soloClap', clap);
+    this.setMusicMode('gameplay');
+  }
+
+  /**
+   * Switch between the gameplay loop and the celebration loop.
+   * @param {'none' | 'gameplay' | 'celebration'} mode
+   */
+  setMusicMode(mode) {
+    if (!this.ctx || !this.musicGain) {
+      this.musicMode = mode;
+      return;
     }
+    if (this.musicMode === mode && (mode === 'none' || this.musicSource)) {
+      return;
+    }
+    if (this.musicSource) {
+      try {
+        this.musicSource.stop();
+      } catch {
+        // The loop already stopped.
+      }
+      this.musicSource = null;
+    }
+    this.musicMode = mode;
+    this.applyMusicVolume();
+    if (mode === 'none') {
+      return;
+    }
+    const buffer = this.musicBuffers.get(mode);
+    if (!buffer) {
+      return;
+    }
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(this.musicGain);
+    source.start();
+    this.musicSource = source;
+  }
+
+  /** @returns {'none' | 'gameplay' | 'celebration'} */
+  getMusicMode() {
+    return this.musicMode;
+  }
+
+  applyMusicVolume() {
+    if (!this.musicGain) {
+      return;
+    }
+    if (this.musicMuted || this.musicMode === 'none') {
+      this.musicGain.gain.value = 0;
+      return;
+    }
+    this.musicGain.gain.value = MUSIC_VOLUME[this.musicMode] ?? MUSIC_VOLUME.gameplay;
   }
 
   /** Toggle the music (not the voices or effects). */
   toggleMusic() {
     this.musicMuted = !this.musicMuted;
-    if (this.musicGain) {
-      this.musicGain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME;
-    }
+    this.applyMusicVolume();
     return this.musicMuted;
   }
 
@@ -118,36 +196,51 @@ export class AudioBus {
     return this.musicMuted;
   }
 
-  /** Play a short round of synthesized claps. */
-  playClap(count = 9) {
+  /**
+   * @param {string} name
+   * @param {number} gain
+   */
+  playSample(name, gain) {
     if (!this.ctx) {
       return;
     }
-    this.resume();
-    const now = this.ctx.currentTime;
-    for (let i = 0; i < count; i += 1) {
-      const start = now + i * 0.085 + Math.random() * 0.03;
-      const duration = 0.09;
-      const length = Math.floor(this.ctx.sampleRate * duration);
-      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let j = 0; j < length; j += 1) {
-        data[j] = (Math.random() * 2 - 1) * (1 - j / length);
-      }
-      const source = this.ctx.createBufferSource();
-      source.buffer = buffer;
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1100 + Math.random() * 500;
-      filter.Q.value = 0.8;
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.4 + Math.random() * 0.16, start + 0.005);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-      source.connect(filter).connect(gain).connect(this.ctx.destination);
-      source.start(start);
-      source.stop(start + duration + 0.01);
+    const buffer = this.samples.get(name);
+    if (!buffer) {
+      return;
     }
+    this.resume();
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    const volume = this.ctx.createGain();
+    volume.gain.value = gain;
+    source.connect(volume).connect(this.ctx.destination);
+    source.onended = () => {
+      this.sampleSources.delete(source);
+    };
+    this.sampleSources.add(source);
+    source.start();
+  }
+
+  /** Stop every applause/clap sample that is still playing. */
+  stopSamples() {
+    for (const source of this.sampleSources) {
+      try {
+        source.stop();
+      } catch {
+        // The clip already ended; nothing to stop.
+      }
+    }
+    this.sampleSources.clear();
+  }
+
+  /** Play the recorded applause for level end and final. */
+  playApplause() {
+    this.playSample('applause', 0.85);
+  }
+
+  /** Play the short recorded claps for a correct letter. */
+  playSoloClap() {
+    this.playSample('soloClap', 0.55);
   }
 
   /** Try to start the audio context; harmless when already running. */

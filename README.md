@@ -89,8 +89,9 @@
 
 - التصميم والرسومات: تصميم العميل، ملك العميل.
 - مؤشر اليد: رسومات اليد المرفقة من المشروع (gemini_assets).
-- الموسيقى: "Happy Vibes" لـ Ruskerdax (CC0).
-- المؤثرات الصوتية والتصفيق: مولدة في المتصفح (Web Audio).
+- موسيقى اللعب: "Happy Vibes" لـ Ruskerdax (CC0).
+- موسيقى الاحتفال: "Happy Clappy Loop" لـ OwlishMedia (CC0).
+- التصفيق: "Audience Applause" و"Solo Clap" (CC0)، والمؤثرات مولدة في المتصفح.
 - الخط: Cairo (OFL)، والتتبع: MediaPipe (Apache 2.0).
 
 التفاصيل الكاملة في [CREDITS.md](CREDITS.md).
