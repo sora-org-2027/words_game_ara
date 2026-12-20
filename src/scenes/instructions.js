@@ -1,16 +1,18 @@
 /**
  * Instructions scene: the "let's get ready" step.
  *
- * The setup illustration from the client's design fills the screen. The
- * game moves on by itself once the camera sees the player's hand.
+ * The setup illustration from the client's design fills the screen and a
+ * clear prompt tells the player to raise a hand. The game moves on after
+ * the hand has been seen for a moment, with a visible progress bar.
  */
 
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawOutlinedText, drawText } from '../render/draw.js';
 
-const STEP_WAIT_MS = 1200;
+const STEP_WAIT_MS = 1800;
 
 // The setup page's card cropped to fill the 16:9 screen edge to edge.
 const SETUP = { sx: 177, sy: 88, sw: 1571, sh: 884 };
+const PROMPT = { x: 408, y: 650, w: 624, h: 100 };
 
 export const instructionsScene = {
   /** @type {number | null} */
@@ -40,8 +42,9 @@ export const instructionsScene = {
   /**
    * @param {CanvasRenderingContext2D} ctx
    * @param {Record<string, HTMLImageElement>} assets
+   * @param {number} [now]
    */
-  draw(ctx, assets) {
+  draw(ctx, assets, now = 0) {
     ctx.drawImage(
       assets.uiSetup,
       SETUP.sx,
@@ -53,7 +56,55 @@ export const instructionsScene = {
       DESIGN_WIDTH,
       DESIGN_HEIGHT
     );
-    drawOutlinedText(ctx, 'لنستعد', 720, 112, 52, '#fff9d5', '#5b1a12', 8);
-    drawText(ctx, 'ضع الجهاز على الطاولة وابتعد خطوة إلى خطوتين', 720, 172, 24, '#d97706');
+    drawOutlinedText(ctx, 'لنستعد', 720, 108, 52, '#fff9d5', '#5b1a12', 8);
+    drawText(ctx, 'ضع الجهاز على الطاولة وابتعد خطوة إلى خطوتين', 720, 165, 24, '#d97706');
+    drawText(ctx, 'اجلس أمام الكاميرا بوضوح وأرني يدك', 720, 202, 27, '#5b1a12');
+
+    const active = this.seenSince !== null;
+    ctx.save();
+    ctx.shadowColor = 'rgba(90, 50, 20, 0.28)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#8a4b1f';
+    ctx.beginPath();
+    ctx.roundRect(PROMPT.x, PROMPT.y, PROMPT.w, PROMPT.h, 30);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = active ? '#ffe08a' : '#f4b63f';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(PROMPT.x, PROMPT.y, PROMPT.w, PROMPT.h, 30);
+    ctx.stroke();
+
+    const hand = assets.handOpen;
+    if (hand) {
+      const height = 68;
+      const width = (hand.width / hand.height) * height;
+      const pulse = active ? 1 : 1 + 0.06 * Math.sin(now / 180);
+      const cx = 466;
+      const cy = PROMPT.y + PROMPT.h / 2 - 4;
+      ctx.drawImage(
+        hand,
+        cx - (width * pulse) / 2,
+        cy - (height * pulse) / 2,
+        width * pulse,
+        height * pulse
+      );
+    }
+
+    if (active && this.seenSince !== null) {
+      const progress = Math.min(1, Math.max(0, (now - this.seenSince) / STEP_WAIT_MS));
+      drawText(ctx, 'ممتاز! جاري البدء...', 770, PROMPT.y + 34, 27, '#fff9d5');
+      ctx.fillStyle = 'rgba(255, 249, 213, 0.25)';
+      ctx.beginPath();
+      ctx.roundRect(550, PROMPT.y + 62, 440, 16, 8);
+      ctx.fill();
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.roundRect(550, PROMPT.y + 62, 440 * progress, 16, 8);
+      ctx.fill();
+    } else {
+      drawText(ctx, 'ارفع يدك أمام الكاميرا للبدء', 770, PROMPT.y + PROMPT.h / 2, 28, '#fff9d5');
+    }
   },
 };

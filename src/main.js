@@ -177,7 +177,6 @@ async function boot() {
           }
         });
       } else if (nextState === GameState.FINAL) {
-        audio.setMusicMode('celebration');
         playLater(AUDIO_DELAY_MS.final, () => {
           if (game.state === GameState.FINAL) {
             audio.playApplause();
@@ -281,6 +280,7 @@ async function boot() {
           }
         });
         if (result.gameOver) {
+          audio.setMusicMode('gameover');
           playLater(AUDIO_DELAY_MS.gameOver, () => {
             if (game.state === GameState.GAME_OVER) {
               audio.playEffect('game_over');
@@ -315,7 +315,7 @@ async function boot() {
         game.state = GameState.INSTRUCTIONS;
       }
     } else if (game.state === GameState.INSTRUCTIONS) {
-      instructionsScene.draw(ctx, assets);
+      instructionsScene.draw(ctx, assets, now);
       if (instructionsScene.update(input, now)) {
         calibrationScene.reset();
         game.state = GameState.CALIBRATION;

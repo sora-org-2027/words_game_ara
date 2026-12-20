@@ -18,6 +18,10 @@ describe('music channels', () => {
     audio.setMusicMode('celebration');
     expect(audio.getMusicMode()).toBe('celebration');
     expect(audio.getMusicKey()).toBe('celebration');
+
+    audio.setMusicMode('gameover');
+    expect(audio.getMusicMode()).toBe('gameover');
+    expect(audio.getMusicKey()).toBe('gameover');
   });
 
   it('fades the old music out while fading the new music in', () => {
@@ -83,6 +87,7 @@ describe('music channels', () => {
     audio.musicGain = /** @type {GainNode} */ (/** @type {unknown} */ (new FakeGain()));
     audio.musicBuffers.set('gameplay-0', /** @type {AudioBuffer} */ ({}));
     audio.musicBuffers.set('celebration', /** @type {AudioBuffer} */ ({}));
+    audio.musicBuffers.set('gameover', /** @type {AudioBuffer} */ ({}));
 
     audio.setMusicMode('gameplay', 0);
     const gameplay = audio.currentMusic;
@@ -93,9 +98,12 @@ describe('music channels', () => {
     audio.setMusicMode('celebration');
     expect(audio.musicChannels.size).toBe(2);
     expect(gameplay.stopping).toBe(true);
-    expect(events.some((e) => e[0] === 'stop' && e[1] === 6.05)).toBe(true);
-    expect(events.some((e) => e[0] === 'ramp' && e[1] === 0 && e[2] === 6)).toBe(true);
-    expect(events.some((e) => e[0] === 'ramp' && e[1] === 0.27 && e[2] === 5.7)).toBe(true);
+    const stopEvent = events.find((e) => e[0] === 'stop');
+    expect(stopEvent?.[1]).toBeCloseTo(5.4);
+    const fadeOutEvent = events.find((e) => e[0] === 'ramp' && e[1] === 0);
+    expect(fadeOutEvent?.[2]).toBeCloseTo(5.35);
+    const fadeInEvent = events.find((e) => e[0] === 'ramp' && e[1] === 0.36);
+    expect(fadeInEvent?.[2]).toBeCloseTo(5.25);
 
     /** @type {any} */ (gameplay.source).onended?.();
     expect(audio.musicChannels.size).toBe(1);

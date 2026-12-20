@@ -138,11 +138,14 @@ than three harakat, which can change short names; every clip disables that
 The short effects are synthesized with the Web Audio API. Gameplay music
 starts with the splash and has two CC0 tracks that alternate by level:
 "Children's March Theme" by Cleyton Kauffman and "Banana Track" by skrjablin.
-On level complete and the final screen the gameplay track fades out while
-the separate celebration loop, "Happy Loop" by wipics (CC0), fades in with
-recorded applause. A short recorded clap plays on each correct letter. The
-pause menu mutes or unmutes all music only; voices and effects are
-unaffected.
+On level complete and the final screen the gameplay track fades out quickly
+(0.35s) while the separate celebration loop, "Happy Loop" by wipics (CC0),
+fades in (0.25s) as the audible winner with recorded applause. On game over
+the gameplay track crossfades to the loop "sad_theme" from "Party and
+Gameover loop" by gilzoide (CC0), with a distinct wrong-letter sound for
+wrong picks and a game-over sound. A short recorded clap plays on each
+correct letter. The pause menu mutes or unmutes all music only; voices and
+effects are unaffected.
 
 ## Hidden test switch
 

@@ -16,16 +16,18 @@ const GAMEPLAY_MUSIC_URLS = [
   'public/assets/audio/music/gameplay-banana.mp3',
 ];
 const CELEBRATION_MUSIC_URL = 'public/assets/audio/music/celebration-loop.mp3';
+const GAMEOVER_MUSIC_URL = 'public/assets/audio/music/gameover-loop.mp3';
 const APPLAUSE_URL = 'public/assets/audio/sfx/applause.mp3';
 const CLAP_URL = 'public/assets/audio/sfx/clap.wav';
 /** @type {Record<string, number>} */
 const MUSIC_VOLUME = {
   'gameplay-0': 0.42,
   'gameplay-1': 0.22,
-  celebration: 0.27,
+  celebration: 0.36,
+  gameover: 0.32,
 };
-const MUSIC_FADE_IN = 0.7;
-const MUSIC_FADE_OUT = 1.0;
+const MUSIC_FADE_IN = 0.25;
+const MUSIC_FADE_OUT = 0.35;
 
 /** Arabic letter to its voice clip. @type {Record<string, string>} */
 export const LETTER_VOICE = {
@@ -57,7 +59,7 @@ export class AudioBus {
     this.voices = new Set();
     /** @type {Map<string, AudioBuffer>} */
     this.musicBuffers = new Map();
-    /** @type {'none' | 'gameplay' | 'celebration'} */
+    /** @type {'none' | 'gameplay' | 'celebration' | 'gameover'} */
     this.musicMode = 'none';
     /** @type {string} */
     this.musicKey = 'none';
@@ -132,9 +134,10 @@ export class AudioBus {
       }
     };
 
-    const [gameplayBuffers, celebration, applause, clap] = await Promise.all([
+    const [gameplayBuffers, celebration, gameover, applause, clap] = await Promise.all([
       Promise.all(GAMEPLAY_MUSIC_URLS.map(load)),
       load(CELEBRATION_MUSIC_URL),
+      load(GAMEOVER_MUSIC_URL),
       load(APPLAUSE_URL),
       load(CLAP_URL),
     ]);
@@ -142,6 +145,7 @@ export class AudioBus {
       if (buffer) this.musicBuffers.set(`gameplay-${index}`, buffer);
     });
     if (celebration) this.musicBuffers.set('celebration', celebration);
+    if (gameover) this.musicBuffers.set('gameover', gameover);
     if (applause) this.samples.set('applause', applause);
     if (clap) this.samples.set('clap', clap);
     this.setMusicMode('gameplay', 0);
@@ -150,7 +154,7 @@ export class AudioBus {
   /**
    * Crossfade between the gameplay playlist (one track per level index)
    * and the celebration loop.
-   * @param {'none' | 'gameplay' | 'celebration'} mode
+   * @param {'none' | 'gameplay' | 'celebration' | 'gameover'} mode
    * @param {number} [track] gameplay track index; ignored for other modes
    */
   setMusicMode(mode, track = 0) {
@@ -232,7 +236,7 @@ export class AudioBus {
     return this.musicKey;
   }
 
-  /** @returns {'none' | 'gameplay' | 'celebration'} */
+  /** @returns {'none' | 'gameplay' | 'celebration' | 'gameover'} */
   getMusicMode() {
     return this.musicMode;
   }
@@ -295,7 +299,7 @@ export class AudioBus {
 
   /** Play the applause for level end and final. */
   playApplause() {
-    this.playSample('applause', 0.85);
+    this.playSample('applause', 0.7);
   }
 
   /** Play a single clap for a correct letter. */
@@ -394,7 +398,8 @@ export class AudioBus {
       this.tone(now, 659, 659, 0.1, 'triangle', 0.24);
       this.tone(now + 0.1, 880, 880, 0.14, 'triangle', 0.24);
     } else if (name === 'wrong') {
-      this.tone(now, 170, 120, 0.24, 'sawtooth', 0.18);
+      this.tone(now, 392, 370, 0.14, 'triangle', 0.3);
+      this.tone(now + 0.14, 311, 277, 0.3, 'triangle', 0.3);
     } else if (name === 'level') {
       this.tone(now, 523, 523, 0.12, 'triangle', 0.26);
       this.tone(now + 0.12, 659, 659, 0.12, 'triangle', 0.26);
