@@ -141,9 +141,9 @@ starts with the splash and has two CC0 tracks that alternate by level:
 On level complete and the final screen the gameplay track fades out quickly
 (0.35s) while the separate celebration loop, "Happy Loop" by wipics (CC0),
 fades in (0.25s) as the audible winner with recorded applause. On game over
-the gameplay track crossfades to the loop "sad_theme" from "Party and
-Gameover loop" by gilzoide (CC0), with a distinct wrong-letter sound for
-wrong picks and a game-over sound. A short recorded clap plays on each
+the gameplay track crossfades to a looped sad-trombone "wah wah" clip by
+kirbydx (Freesound, CC0), while wrong picks play a game-show wrong-answer
+buzzer by -Andreas (Freesound, CC0), followed by the game-over sound. A short recorded clap plays on each
 correct letter. The pause menu mutes or unmutes all music only; voices and
 effects are unaffected.
 

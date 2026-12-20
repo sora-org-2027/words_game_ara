@@ -91,7 +91,7 @@
 - مؤشر اليد: رسومات اليد المرفقة من المشروع (gemini_assets).
 - موسيقى اللعب: "Children's March Theme" لـ Cleyton Kauffman و"Banana Track" لـ skrjablin (CC0)، وتتبدل بين المستويات.
 - موسيقى الاحتفال: "Happy Loop" لـ wipics (CC0) مع تصفيق عند إنهاء المستوى والنهاية.
-- موسيقى نهاية اللعبة: "sad_theme" لـ gilzoide (CC0)، مع صوت تنبيه للمحاولة الخاطئة.
+- موسيقى نهاية اللعبة: "wah wah sad trombone" لـ kirbydx (CC0)، وصوت إجابة خاطئة (Buzzer) لـ -Andreas (CC0).
 - التصفيق: تسجيلات "Clap 1" و"Small applause" (CC0)، والمؤثرات مولدة؛ التفاصيل في `CREDITS.md`.
 - الخط: Cairo (OFL)، والتتبع: MediaPipe (Apache 2.0).
 

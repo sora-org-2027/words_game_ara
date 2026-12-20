@@ -19,12 +19,13 @@ const CELEBRATION_MUSIC_URL = 'public/assets/audio/music/celebration-loop.mp3';
 const GAMEOVER_MUSIC_URL = 'public/assets/audio/music/gameover-loop.mp3';
 const APPLAUSE_URL = 'public/assets/audio/sfx/applause.mp3';
 const CLAP_URL = 'public/assets/audio/sfx/clap.wav';
+const WRONG_URL = 'public/assets/audio/sfx/wrong.mp3';
 /** @type {Record<string, number>} */
 const MUSIC_VOLUME = {
   'gameplay-0': 0.42,
   'gameplay-1': 0.22,
   celebration: 0.36,
-  gameover: 0.32,
+  gameover: 0.38,
 };
 const MUSIC_FADE_IN = 0.25;
 const MUSIC_FADE_OUT = 0.35;
@@ -134,12 +135,13 @@ export class AudioBus {
       }
     };
 
-    const [gameplayBuffers, celebration, gameover, applause, clap] = await Promise.all([
+    const [gameplayBuffers, celebration, gameover, applause, clap, wrong] = await Promise.all([
       Promise.all(GAMEPLAY_MUSIC_URLS.map(load)),
       load(CELEBRATION_MUSIC_URL),
       load(GAMEOVER_MUSIC_URL),
       load(APPLAUSE_URL),
       load(CLAP_URL),
+      load(WRONG_URL),
     ]);
     gameplayBuffers.forEach((buffer, index) => {
       if (buffer) this.musicBuffers.set(`gameplay-${index}`, buffer);
@@ -148,6 +150,7 @@ export class AudioBus {
     if (gameover) this.musicBuffers.set('gameover', gameover);
     if (applause) this.samples.set('applause', applause);
     if (clap) this.samples.set('clap', clap);
+    if (wrong) this.samples.set('wrong', wrong);
     this.setMusicMode('gameplay', 0);
   }
 

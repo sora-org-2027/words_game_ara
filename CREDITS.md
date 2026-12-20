@@ -11,9 +11,10 @@
   (<https://opengameart.org/content/banana-track>).
 - **Celebration music**: "Happy Loop" by wipics, OpenGameArt, CC0
   (<https://opengameart.org/content/happy-loop>).
-- **Game over music**: "sad_theme" from "Party and Gameover loop" by
-  gilzoide, OpenGameArt, CC0
-  (<https://opengameart.org/content/party-and-gameover-loop>).
+- **Game over music**: "wah wah sad trombone.wav" by kirbydx, Freesound, CC0
+  (<https://freesound.org/people/kirbydx/sounds/175409/>).
+- **Wrong answer buzzer**: "Wrong Answer" by -Andreas, Freesound, CC0
+  (<https://freesound.org/people/-Andreas/sounds/648462/>).
 - **Clap**: "Clap 1.wav" by Sorinious_Genious, Freesound, CC0
   (<https://freesound.org/people/Sorinious_Genious/sounds/561089/>).
 - **Applause**: "Small applause" by Breviceps, Freesound, CC0
