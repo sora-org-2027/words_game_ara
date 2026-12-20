@@ -331,17 +331,19 @@ function drawGlow(ctx, box, strength) {
   const [x0, y0, x1, y1] = box;
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
-  const rx = (x1 - x0) * 1.25;
-  const ry = (y1 - y0) * 0.95;
-  const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+  const rx = Math.max(4, (x1 - x0) / 2 - 2.5);
+  const ry = Math.max(8, (y1 - y0) / 2 - 5);
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
   gradient.addColorStop(0, `rgba(255, 246, 190, ${Math.min(1, 0.9 * strength)})`);
-  gradient.addColorStop(0.45, `rgba(255, 212, 90, ${Math.min(1, 0.58 * strength)})`);
+  gradient.addColorStop(0.55, `rgba(255, 212, 90, ${Math.min(1, 0.58 * strength)})`);
   gradient.addColorStop(1, 'rgba(255, 190, 50, 0)');
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
+  ctx.translate(cx, cy);
+  ctx.scale(rx, ry);
   ctx.fillStyle = gradient;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

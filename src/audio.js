@@ -398,8 +398,10 @@ export class AudioBus {
       this.tone(now, 659, 659, 0.1, 'triangle', 0.24);
       this.tone(now + 0.1, 880, 880, 0.14, 'triangle', 0.24);
     } else if (name === 'wrong') {
-      this.tone(now, 392, 370, 0.14, 'triangle', 0.3);
-      this.tone(now + 0.14, 311, 277, 0.3, 'triangle', 0.3);
+      this.tone(now, 466, 415, 0.18, 'triangle', 0.46);
+      this.tone(now + 0.17, 370, 247, 0.4, 'triangle', 0.46);
+      this.tone(now, 155, 155, 0.2, 'sawtooth', 0.12);
+      this.tone(now + 0.2, 117, 117, 0.32, 'sawtooth', 0.12);
     } else if (name === 'level') {
       this.tone(now, 523, 523, 0.12, 'triangle', 0.26);
       this.tone(now + 0.12, 659, 659, 0.12, 'triangle', 0.26);
