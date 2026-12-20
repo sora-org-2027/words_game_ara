@@ -116,7 +116,9 @@ and macOS packages use their own launchers.
 The three level scenes are composed from the client's clean design: the
 zoo background, the animal of each level and the word board. The UI screens
 are extracted from the same design: the title board splash, the setup page,
-the one-player position setup, the levels board with three unlock variants.
+the one-player position setup (with the 1P figure hollow except its red arm
+and the baked back arrow removed), the setup illustration full screen, and the
+levels board with three unlock variants.
 The clean wooden board (without numbers) was extracted from page 6 of the
 design PDF and is used as the banner behind every overlay, with the text and
 buttons drawn on the wood. The falling leaves use the
@@ -136,10 +138,11 @@ than three harakat, which can change short names; every clip disables that
 The short effects are synthesized with the Web Audio API. Gameplay music
 starts with the splash and has two CC0 tracks that alternate by level:
 "Children's March Theme" by Cleyton Kauffman and "Banana Track" by skrjablin.
-A separate celebration loop, "Happy Loop" by wipics (CC0), takes over on
-level complete and the final screen, together with applause. A short clap
-plays on each correct letter. The pause menu mutes or unmutes all music
-only; voices and effects are unaffected.
+On level complete and the final screen the gameplay track fades out while
+the separate celebration loop, "Happy Loop" by wipics (CC0), fades in with
+recorded applause. A short recorded clap plays on each correct letter. The
+pause menu mutes or unmutes all music only; voices and effects are
+unaffected.
 
 ## Hidden test switch
 

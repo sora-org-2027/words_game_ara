@@ -259,8 +259,8 @@ export const playScene = {
     if (game.state === GameState.LEVEL_COMPLETE) {
       const panel = drawOverlayBase(ctx, assets);
       const cx = panel.x + panel.w / 2;
-      drawOutlinedText(ctx, 'أحسنت!', cx, panel.y + 125, 96, '#fff9d5', '#5b1a12', 10);
-      drawOutlinedText(ctx, 'اقبض يدك للمتابعة', cx, panel.y + 235, 34, '#fff3c4', '#5b1a12', 5);
+      drawOutlinedText(ctx, 'أحسنت!', cx, panel.y + 205, 96, '#fff9d5', '#5b1a12', 10);
+      drawOutlinedText(ctx, 'اقبض يدك للمتابعة', cx, panel.y + 320, 34, '#fff3c4', '#5b1a12', 5);
     }
 
     if (game.state === GameState.GAME_OVER) {

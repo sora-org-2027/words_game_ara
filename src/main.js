@@ -87,6 +87,7 @@ async function boot() {
       musicMuted: audio.isMusicMuted(),
       musicMode: audio.getMusicMode(),
       musicKey: audio.getMusicKey(),
+      musicChannels: audio.musicChannels.size,
       musicBuffers: audio.musicBuffers.size,
       sampleClips: audio.samples.size,
       leaves: playScene.leaves.map((leaf) => ({
@@ -141,35 +142,10 @@ async function boot() {
    * @param {number} now
    */
   const handleCatch = (x, y, now) => {
-    if (game.state === GameState.INSTRUCTIONS) {
-      if (instructionsScene.hitBack(x, y)) {
-        clearAudioTimers();
-        audio.stopVoices();
-        instructionsScene.reset();
-        splashScene.reset(now);
-        game.state = GameState.SPLASH;
-      }
-      return;
-    }
-    if (game.state === GameState.CALIBRATION) {
-      if (calibrationScene.hitBack(x, y)) {
-        clearAudioTimers();
-        audio.stopVoices();
-        calibrationScene.reset();
-        instructionsScene.reset();
-        game.state = GameState.INSTRUCTIONS;
-      }
+    if (game.state === GameState.INSTRUCTIONS || game.state === GameState.CALIBRATION) {
       return;
     }
     if (game.state === GameState.MENU) {
-      if (levelsMenuScene.hitBack(x, y)) {
-        clearAudioTimers();
-        audio.stopVoices();
-        audio.stopSamples();
-        calibrationScene.reset();
-        game.state = GameState.CALIBRATION;
-        return;
-      }
       const level = levelsMenuScene.hit(x, y, game);
       if (level !== null) {
         clearAudioTimers();

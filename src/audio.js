@@ -1,7 +1,7 @@
 /**
  * Audio for the game.
  *
- * The voice clips and the clap/applause samples are generated files. The
+ * The voice clips and the clap/applause recordings are audio files. The
  * short sound effects are synthesized in the browser with the Web Audio
  * API, so they need no files and no licences.
  *
@@ -24,6 +24,8 @@ const MUSIC_VOLUME = {
   'gameplay-1': 0.22,
   celebration: 0.27,
 };
+const MUSIC_FADE_IN = 0.7;
+const MUSIC_FADE_OUT = 1.0;
 
 /** Arabic letter to its voice clip. @type {Record<string, string>} */
 export const LETTER_VOICE = {
@@ -59,8 +61,10 @@ export class AudioBus {
     this.musicMode = 'none';
     /** @type {string} */
     this.musicKey = 'none';
-    /** @type {AudioBufferSourceNode | null} */
-    this.musicSource = null;
+    /** @type {Set<{ source: AudioBufferSourceNode, gain: GainNode, key: string, stopping: boolean }>} */
+    this.musicChannels = new Set();
+    /** @type {{ source: AudioBufferSourceNode, gain: GainNode, key: string, stopping: boolean } | null} */
+    this.currentMusic = null;
     /** @type {GainNode | null} */
     this.musicGain = null;
     this.musicMuted = false;
@@ -107,7 +111,7 @@ export class AudioBus {
     }
     const ctx = this.ctx;
     const gain = ctx.createGain();
-    gain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME['gameplay-0'];
+    gain.gain.value = this.musicMuted ? 0 : 1;
     gain.connect(ctx.destination);
     this.musicGain = gain;
 
@@ -144,35 +148,34 @@ export class AudioBus {
   }
 
   /**
-   * Switch between the gameplay playlist (one track per level index) and
-   * the celebration loop.
+   * Crossfade between the gameplay playlist (one track per level index)
+   * and the celebration loop.
    * @param {'none' | 'gameplay' | 'celebration'} mode
    * @param {number} [track] gameplay track index; ignored for other modes
    */
   setMusicMode(mode, track = 0) {
-    const key =
-      mode === 'gameplay'
-        ? `gameplay-${((track % GAMEPLAY_MUSIC_URLS.length) + GAMEPLAY_MUSIC_URLS.length) % GAMEPLAY_MUSIC_URLS.length}`
-        : mode;
+    const count = GAMEPLAY_MUSIC_URLS.length;
+    const key = mode === 'gameplay' ? `gameplay-${((track % count) + count) % count}` : mode;
     if (!this.ctx || !this.musicGain) {
       this.musicMode = mode;
       this.musicKey = key;
       return;
     }
-    if (this.musicKey === key && (mode === 'none' || this.musicSource)) {
+    if (
+      this.musicKey === key &&
+      (mode === 'none' || (this.currentMusic && !this.currentMusic.stopping))
+    ) {
       return;
-    }
-    if (this.musicSource) {
-      try {
-        this.musicSource.stop();
-      } catch {
-        // The loop already stopped.
-      }
-      this.musicSource = null;
     }
     this.musicMode = mode;
     this.musicKey = key;
-    this.applyMusicVolume();
+    const now = this.ctx.currentTime;
+    for (const channel of this.musicChannels) {
+      if (!channel.stopping) {
+        this.fadeOutChannel(channel, now);
+      }
+    }
+    this.currentMusic = null;
     if (mode === 'none') {
       return;
     }
@@ -183,9 +186,45 @@ export class AudioBus {
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.connect(this.musicGain);
-    source.start();
-    this.musicSource = source;
+    const channelGain = this.ctx.createGain();
+    const target = MUSIC_VOLUME[key] ?? MUSIC_VOLUME['gameplay-0'];
+    channelGain.gain.setValueAtTime(0, now);
+    channelGain.gain.linearRampToValueAtTime(target, now + MUSIC_FADE_IN);
+    source.connect(channelGain).connect(this.musicGain);
+    const channel = { source, gain: channelGain, key, stopping: false };
+    source.onended = () => {
+      this.musicChannels.delete(channel);
+      if (this.currentMusic === channel) {
+        this.currentMusic = null;
+      }
+      channelGain.disconnect();
+    };
+    this.musicChannels.add(channel);
+    this.currentMusic = channel;
+    source.start(now);
+  }
+
+  /**
+   * Fade a playing music channel to silence and stop it afterwards.
+   * @param {{ source: AudioBufferSourceNode, gain: GainNode, stopping: boolean }} channel
+   * @param {number} now
+   */
+  fadeOutChannel(channel, now) {
+    channel.stopping = true;
+    const param = channel.gain.gain;
+    if (typeof param.cancelAndHoldAtTime === 'function') {
+      param.cancelAndHoldAtTime(now);
+    } else {
+      const current = param.value;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(current, now);
+    }
+    param.linearRampToValueAtTime(0, now + MUSIC_FADE_OUT);
+    try {
+      channel.source.stop(now + MUSIC_FADE_OUT + 0.05);
+    } catch {
+      // The source already stopped.
+    }
   }
 
   /** @returns {string} the currently selected music buffer key */
@@ -202,11 +241,7 @@ export class AudioBus {
     if (!this.musicGain) {
       return;
     }
-    if (this.musicMuted || this.musicMode === 'none') {
-      this.musicGain.gain.value = 0;
-      return;
-    }
-    this.musicGain.gain.value = MUSIC_VOLUME[this.musicKey] ?? MUSIC_VOLUME['gameplay-0'];
+    this.musicGain.gain.value = this.musicMuted ? 0 : 1;
   }
 
   /** Toggle the music (not the voices or effects). */
@@ -260,12 +295,12 @@ export class AudioBus {
 
   /** Play the applause for level end and final. */
   playApplause() {
-    this.playSample('applause', 0.8);
+    this.playSample('applause', 0.85);
   }
 
   /** Play a single clap for a correct letter. */
   playClap() {
-    this.playSample('clap', 0.85);
+    this.playSample('clap', 0.8);
   }
 
   /** Try to start the audio context; harmless when already running. */

@@ -13,7 +13,6 @@
 import { computeReach, computeThresholds } from '../input/calibration.js';
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
 import { drawGlove } from '../render/cursor.js';
-import { drawBackButton, hitBackButton } from '../render/backButton.js';
 
 const AREA = { x: 800, y: 320, w: 480, h: 280 };
 const OPEN_HOLD_MS = 2000;
@@ -61,7 +60,7 @@ export const calibrationScene = {
    */
   update(input, now) {
     const cursor = input.getCursor();
-    if (!cursor || this.hitBack(cursor.x, cursor.y)) {
+    if (!cursor) {
       this.since = 0;
       this.dotSince = 0;
       return false;
@@ -154,15 +153,6 @@ export const calibrationScene = {
   },
 
   /**
-   * @param {number} x
-   * @param {number} y
-   * @returns {boolean}
-   */
-  hitBack(x, y) {
-    return hitBackButton(x, y);
-  },
-
-  /**
    * @param {CanvasRenderingContext2D} ctx
    * @param {Record<string, HTMLImageElement>} assets
    * @param {number} now
@@ -191,16 +181,6 @@ export const calibrationScene = {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const redHand = this.phase === 'fist' ? assets.handFistRed : assets.handOpenRed;
-    if (redHand) {
-      const handH = this.phase === 'fist' ? 88 : 100;
-      const handW = (redHand.width / redHand.height) * handH;
-      ctx.save();
-      ctx.shadowColor = 'rgba(255, 249, 213, 0.95)';
-      ctx.shadowBlur = 18;
-      ctx.drawImage(redHand, 520 - handW / 2, 684 - handH / 2, handW, handH);
-      ctx.restore();
-    }
     if (this.phase === 'reach') {
       DOTS.forEach((dot, index) => {
         const active = index === this.dotIndex;
@@ -227,7 +207,6 @@ export const calibrationScene = {
       ctx.roundRect(AREA.x + AREA.w / 2 - 200, AREA.y - 46, 400 * progress, 16, 8);
       ctx.fill();
     }
-    drawBackButton(ctx);
   },
 };
 
