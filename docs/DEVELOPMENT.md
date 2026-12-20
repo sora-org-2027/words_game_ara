@@ -116,8 +116,10 @@ and macOS packages use their own launchers.
 The three level scenes are composed from the client's clean design: the
 zoo background, the animal of each level and the word board. The UI screens
 are extracted from the same design: the title board splash, the setup page,
-the one-player position setup, the levels board with three unlock variants,
-and the wooden banner used by every overlay. The falling leaves use the
+the one-player position setup, the levels board with three unlock variants.
+The clean wooden board (without numbers) was extracted from page 6 of the
+design PDF and is used as the banner behind every overlay, with the text and
+buttons drawn on the wood. The falling leaves use the
 clean leaf image. The progress highlight is a golden glow using the exact
 per-letter boxes extracted from the design PDF. The hand cursor is the natural back-of-hand pair from the developer's
 `gemini_assets` (open hand and fist).
@@ -131,13 +133,13 @@ important rule: the pipeline applies its own tashkeel to any text with fewer
 than three harakat, which can change short names; every clip disables that
 (`force_tashkeel=False`) and spells the harakat out.
 
-The short effects are synthesized with the Web Audio API. Gameplay music is
-"Happy Vibes" by Ruskerdax (CC0) from `public/assets/audio/music/happy-vibes.mp3`;
-it starts with the splash. A separate celebration loop, "Happy Clappy Loop"
-by OwlishMedia (CC0), takes over on level complete and the final screen,
-together with recorded applause. A short recorded solo clap plays on each
-correct letter. The pause menu mutes or unmutes all music only; voices and
-effects are unaffected.
+The short effects are synthesized with the Web Audio API. Gameplay music
+starts with the splash and has two CC0 tracks that alternate by level:
+"Children's March Theme" by Cleyton Kauffman and "Banana Track" by skrjablin.
+A separate celebration loop, "Happy Loop" by wipics (CC0), takes over on
+level complete and the final screen, together with applause. A short clap
+plays on each correct letter. The pause menu mutes or unmutes all music
+only; voices and effects are unaffected.
 
 ## Hidden test switch
 

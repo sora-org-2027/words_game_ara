@@ -1,37 +1,34 @@
 /**
- * Shared wooden-banner overlay used by pause, level complete, game over,
- * quit confirmation and the final screen. It dims the scene and places the
- * client's wooden banner with a cream panel for the text and buttons.
+ * Shared overlay used by pause, level complete, game over, quit
+ * confirmation and the final screen. It dims the scene and places the
+ * client's level-menu wooden board, with the text and buttons on the wood.
  */
 
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from './draw.js';
 
+// Wooden board from the levels screen, drawn at its design size.
+const BANNER = { w: 973, y: 110 };
+const CONTENT = { x: 320, y: 140, w: 800, h: 530 };
+
 /**
- * Draw the dimmed background, the wooden banner and the cream panel.
+ * Draw the dimmed scene and the wooden board.
  * @param {CanvasRenderingContext2D} ctx
  * @param {Record<string, HTMLImageElement>} assets
- * @returns {{ x: number, y: number, w: number, h: number }} the cream panel
+ * @returns {{ x: number, y: number, w: number, h: number }} the content area
  */
 export function drawOverlayBase(ctx, assets) {
-  ctx.fillStyle = 'rgba(15, 10, 5, 0.62)';
+  ctx.fillStyle = 'rgba(15, 10, 5, 0.64)';
   ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
 
   const banner = assets.uiBanner;
-  const w = 1040;
-  const h = (w * banner.height) / banner.width;
-  const x = (DESIGN_WIDTH - w) / 2;
-  const y = (DESIGN_HEIGHT - h) / 2;
-  ctx.drawImage(banner, x, y, w, h);
-
-  const panel = { x: x + 120, y: y + 105, w: w - 240, h: h - 165 };
-  ctx.fillStyle = '#fff9d5';
-  ctx.beginPath();
-  ctx.roundRect(panel.x, panel.y, panel.w, panel.h, 30);
-  ctx.fill();
-  ctx.strokeStyle = '#f4b63f';
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  return panel;
+  const h = (BANNER.w * banner.height) / banner.width;
+  const x = (DESIGN_WIDTH - BANNER.w) / 2;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = 24;
+  ctx.drawImage(banner, x, BANNER.y, BANNER.w, h);
+  ctx.restore();
+  return CONTENT;
 }
 
 /**

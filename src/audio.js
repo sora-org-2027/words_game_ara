@@ -1,8 +1,8 @@
 /**
  * Audio for the game.
  *
- * The voice clips are generated files (see tools/voice/build_voice.py).
- * The sound effects are synthesized in the browser with the Web Audio
+ * The voice clips and the clap/applause samples are generated files. The
+ * short sound effects are synthesized in the browser with the Web Audio
  * API, so they need no files and no licences.
  *
  * Browsers keep the audio context suspended until the page is allowed to
@@ -11,11 +11,19 @@
  */
 
 const VOICE_BASE = 'public/assets/audio/voice';
-const GAMEPLAY_MUSIC_URL = 'public/assets/audio/music/happy-vibes.mp3';
-const CELEBRATION_MUSIC_URL = 'public/assets/audio/music/celebration.mp3';
+const GAMEPLAY_MUSIC_URLS = [
+  'public/assets/audio/music/gameplay-march.mp3',
+  'public/assets/audio/music/gameplay-banana.mp3',
+];
+const CELEBRATION_MUSIC_URL = 'public/assets/audio/music/celebration-loop.mp3';
 const APPLAUSE_URL = 'public/assets/audio/sfx/applause.mp3';
-const CORRECT_CLAP_URL = 'public/assets/audio/sfx/clap-correct.mp3';
-const MUSIC_VOLUME = { gameplay: 0.2, celebration: 0.3 };
+const CLAP_URL = 'public/assets/audio/sfx/clap.wav';
+/** @type {Record<string, number>} */
+const MUSIC_VOLUME = {
+  'gameplay-0': 0.42,
+  'gameplay-1': 0.22,
+  celebration: 0.27,
+};
 
 /** Arabic letter to its voice clip. @type {Record<string, string>} */
 export const LETTER_VOICE = {
@@ -49,6 +57,8 @@ export class AudioBus {
     this.musicBuffers = new Map();
     /** @type {'none' | 'gameplay' | 'celebration'} */
     this.musicMode = 'none';
+    /** @type {string} */
+    this.musicKey = 'none';
     /** @type {AudioBufferSourceNode | null} */
     this.musicSource = null;
     /** @type {GainNode | null} */
@@ -90,14 +100,14 @@ export class AudioBus {
     );
   }
 
-  /** Load the two music loops and the clapping samples, then start gameplay music. */
+  /** Load the music loops and the clapping samples, then start gameplay music. */
   async startMusic() {
     if (!this.ctx || this.musicGain) {
       return;
     }
     const ctx = this.ctx;
     const gain = ctx.createGain();
-    gain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME.gameplay;
+    gain.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME['gameplay-0'];
     gain.connect(ctx.destination);
     this.musicGain = gain;
 
@@ -118,29 +128,38 @@ export class AudioBus {
       }
     };
 
-    const [gameplay, celebration, applause, clap] = await Promise.all([
-      load(GAMEPLAY_MUSIC_URL),
+    const [gameplayBuffers, celebration, applause, clap] = await Promise.all([
+      Promise.all(GAMEPLAY_MUSIC_URLS.map(load)),
       load(CELEBRATION_MUSIC_URL),
       load(APPLAUSE_URL),
-      load(CORRECT_CLAP_URL),
+      load(CLAP_URL),
     ]);
-    if (gameplay) this.musicBuffers.set('gameplay', gameplay);
+    gameplayBuffers.forEach((buffer, index) => {
+      if (buffer) this.musicBuffers.set(`gameplay-${index}`, buffer);
+    });
     if (celebration) this.musicBuffers.set('celebration', celebration);
     if (applause) this.samples.set('applause', applause);
-    if (clap) this.samples.set('soloClap', clap);
-    this.setMusicMode('gameplay');
+    if (clap) this.samples.set('clap', clap);
+    this.setMusicMode('gameplay', 0);
   }
 
   /**
-   * Switch between the gameplay loop and the celebration loop.
+   * Switch between the gameplay playlist (one track per level index) and
+   * the celebration loop.
    * @param {'none' | 'gameplay' | 'celebration'} mode
+   * @param {number} [track] gameplay track index; ignored for other modes
    */
-  setMusicMode(mode) {
+  setMusicMode(mode, track = 0) {
+    const key =
+      mode === 'gameplay'
+        ? `gameplay-${((track % GAMEPLAY_MUSIC_URLS.length) + GAMEPLAY_MUSIC_URLS.length) % GAMEPLAY_MUSIC_URLS.length}`
+        : mode;
     if (!this.ctx || !this.musicGain) {
       this.musicMode = mode;
+      this.musicKey = key;
       return;
     }
-    if (this.musicMode === mode && (mode === 'none' || this.musicSource)) {
+    if (this.musicKey === key && (mode === 'none' || this.musicSource)) {
       return;
     }
     if (this.musicSource) {
@@ -152,11 +171,12 @@ export class AudioBus {
       this.musicSource = null;
     }
     this.musicMode = mode;
+    this.musicKey = key;
     this.applyMusicVolume();
     if (mode === 'none') {
       return;
     }
-    const buffer = this.musicBuffers.get(mode);
+    const buffer = this.musicBuffers.get(key);
     if (!buffer) {
       return;
     }
@@ -166,6 +186,11 @@ export class AudioBus {
     source.connect(this.musicGain);
     source.start();
     this.musicSource = source;
+  }
+
+  /** @returns {string} the currently selected music buffer key */
+  getMusicKey() {
+    return this.musicKey;
   }
 
   /** @returns {'none' | 'gameplay' | 'celebration'} */
@@ -181,7 +206,7 @@ export class AudioBus {
       this.musicGain.gain.value = 0;
       return;
     }
-    this.musicGain.gain.value = MUSIC_VOLUME[this.musicMode] ?? MUSIC_VOLUME.gameplay;
+    this.musicGain.gain.value = MUSIC_VOLUME[this.musicKey] ?? MUSIC_VOLUME['gameplay-0'];
   }
 
   /** Toggle the music (not the voices or effects). */
@@ -233,14 +258,14 @@ export class AudioBus {
     this.sampleSources.clear();
   }
 
-  /** Play the recorded applause for level end and final. */
+  /** Play the applause for level end and final. */
   playApplause() {
-    this.playSample('applause', 0.85);
+    this.playSample('applause', 0.8);
   }
 
-  /** Play the short recorded claps for a correct letter. */
-  playSoloClap() {
-    this.playSample('soloClap', 0.55);
+  /** Play a single clap for a correct letter. */
+  playClap() {
+    this.playSample('clap', 0.85);
   }
 
   /** Try to start the audio context; harmless when already running. */

@@ -10,7 +10,7 @@
 import { LEVELS } from '../core/levels.js';
 import { FALL_SPEED, LEAF_H, LEAF_W, createLeaves, randomLeafX } from '../core/leaves.js';
 import { GameState, HEARTS_PER_LEVEL } from '../core/state.js';
-import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, drawOutlinedText, drawText } from '../render/draw.js';
 import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
 const PAUSE_BUTTON = { x: DESIGN_WIDTH - 96, y: 24, w: 64, h: 64 };
@@ -258,8 +258,9 @@ export const playScene = {
 
     if (game.state === GameState.LEVEL_COMPLETE) {
       const panel = drawOverlayBase(ctx, assets);
-      drawText(ctx, 'أحسنت!', panel.x + panel.w / 2, panel.y + 125, 96, '#5b1a12');
-      drawText(ctx, 'اقبض يدك للمتابعة', panel.x + panel.w / 2, panel.y + 235, 34, '#8a4b1f');
+      const cx = panel.x + panel.w / 2;
+      drawOutlinedText(ctx, 'أحسنت!', cx, panel.y + 125, 96, '#fff9d5', '#5b1a12', 10);
+      drawOutlinedText(ctx, 'اقبض يدك للمتابعة', cx, panel.y + 235, 34, '#fff3c4', '#5b1a12', 5);
     }
 
     if (game.state === GameState.GAME_OVER) {
@@ -392,8 +393,8 @@ function drawHud(ctx, game) {
 function drawGameOver(ctx, assets) {
   const panel = drawOverlayBase(ctx, assets);
   const cx = panel.x + panel.w / 2;
-  drawText(ctx, 'انتهت المحاولات', cx, panel.y + 90, 70, '#5b1a12');
-  drawText(ctx, 'ماذا تريد أن تفعل؟', cx, panel.y + 170, 32, '#8a4b1f');
+  drawOutlinedText(ctx, 'انتهت المحاولات', cx, panel.y + 90, 70, '#fff9d5', '#5b1a12', 9);
+  drawOutlinedText(ctx, 'ماذا تريد أن تفعل؟', cx, panel.y + 170, 32, '#fff3c4', '#5b1a12', 5);
   drawPanelButton(ctx, GAME_OVER_BUTTONS.repeat, 'أعد المستوى', 'gold');
   drawPanelButton(ctx, GAME_OVER_BUTTONS.quit, 'اختر مستوى', 'brown');
 }
@@ -408,8 +409,8 @@ function drawPaused(ctx, assets, confirmQuit, musicMuted) {
   const panel = drawOverlayBase(ctx, assets);
   const cx = panel.x + panel.w / 2;
   if (!confirmQuit) {
-    drawText(ctx, 'اللعبة متوقفة', cx, panel.y + 80, 72, '#5b1a12');
-    drawText(ctx, 'أعد يدك واقبض للمتابعة', cx, panel.y + 160, 30, '#8a4b1f');
+    drawOutlinedText(ctx, 'اللعبة متوقفة', cx, panel.y + 80, 72, '#fff9d5', '#5b1a12', 9);
+    drawOutlinedText(ctx, 'أعد يدك واقبض للمتابعة', cx, panel.y + 160, 30, '#fff3c4', '#5b1a12', 5);
     drawPanelButton(ctx, PAUSE_BUTTONS.resume, 'متابعة', 'gold');
     drawPanelButton(
       ctx,
@@ -420,8 +421,8 @@ function drawPaused(ctx, assets, confirmQuit, musicMuted) {
     drawPanelButton(ctx, PAUSE_BUTTONS.quit, 'القائمة', 'brown');
     return;
   }
-  drawText(ctx, 'هل تريد الخروج؟', cx, panel.y + 80, 72, '#5b1a12');
-  drawText(ctx, 'ستفقد نقاط هذا المستوى', cx, panel.y + 160, 30, '#8a4b1f');
+  drawOutlinedText(ctx, 'هل تريد الخروج؟', cx, panel.y + 80, 72, '#fff9d5', '#5b1a12', 9);
+  drawOutlinedText(ctx, 'ستفقد نقاط هذا المستوى', cx, panel.y + 160, 30, '#fff3c4', '#5b1a12', 5);
   drawPanelButton(ctx, CONFIRM_BUTTONS.yes, 'نعم', 'red');
   drawPanelButton(ctx, CONFIRM_BUTTONS.no, 'لا', 'brown');
 }

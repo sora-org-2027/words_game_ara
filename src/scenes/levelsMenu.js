@@ -6,6 +6,7 @@
  */
 
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../render/draw.js';
+import { drawBackButton, hitBackButton } from '../render/backButton.js';
 
 /** Hit boxes for the three playable level numbers on the board. */
 const LEVEL_BOXES = [
@@ -60,6 +61,16 @@ export const levelsMenuScene = {
         numberGlow(ctx, box, 1.1);
       }
     }
+    drawBackButton(ctx);
+  },
+
+  /**
+   * @param {number} x
+   * @param {number} y
+   * @returns {boolean}
+   */
+  hitBack(x, y) {
+    return hitBackButton(x, y);
   },
 
   /**

@@ -2,7 +2,7 @@
  * Final screen: wooden-banner overlay after the three levels.
  */
 
-import { DESIGN_HEIGHT, DESIGN_WIDTH, drawText } from '../render/draw.js';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, drawOutlinedText } from '../render/draw.js';
 import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
 const BUTTON = { x: 570, y: 515, w: 300, h: 70 };
@@ -42,9 +42,18 @@ export const finalScene = {
 
     const panel = drawOverlayBase(ctx, assets);
     const cx = panel.x + panel.w / 2;
-    drawText(ctx, 'أحسنت!', cx, panel.y + 82, 84, '#5b1a12');
-    drawText(ctx, 'أكملت المستويات الثلاثة', cx, panel.y + 160, 30, '#8a4b1f');
-    drawText(ctx, `النقاط: ${game.score}`, cx, panel.y + 225, 48, '#a85f2a');
+    drawOutlinedText(ctx, 'أحسنت!', cx, panel.y + 82, 84, '#fff9d5', '#5b1a12', 10);
+    drawOutlinedText(
+      ctx,
+      'أكملت المستويات الثلاثة',
+      cx,
+      panel.y + 160,
+      30,
+      '#fff3c4',
+      '#5b1a12',
+      5
+    );
+    drawOutlinedText(ctx, `النقاط: ${game.score}`, cx, panel.y + 225, 48, '#ffe08a', '#5b1a12', 6);
     drawPanelButton(ctx, BUTTON, 'ارجع للقائمة', 'gold');
   },
 

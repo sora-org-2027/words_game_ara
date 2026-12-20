@@ -89,9 +89,9 @@
 
 - التصميم والرسومات: تصميم العميل، ملك العميل.
 - مؤشر اليد: رسومات اليد المرفقة من المشروع (gemini_assets).
-- موسيقى اللعب: "Happy Vibes" لـ Ruskerdax (CC0).
-- موسيقى الاحتفال: "Happy Clappy Loop" لـ OwlishMedia (CC0).
-- التصفيق: "Audience Applause" و"Solo Clap" (CC0)، والمؤثرات مولدة في المتصفح.
+- موسيقى اللعب: "Children's March Theme" لـ Cleyton Kauffman و"Banana Track" لـ skrjablin (CC0)، وتتبدل بين المستويات.
+- موسيقى الاحتفال: "Happy Loop" لـ wipics (CC0) مع تصفيق عند إنهاء المستوى والنهاية.
+- المؤثرات والتصفيق مولدة؛ التفاصيل في `CREDITS.md`.
 - الخط: Cairo (OFL)، والتتبع: MediaPipe (Apache 2.0).
 
 التفاصيل الكاملة في [CREDITS.md](CREDITS.md).

@@ -86,6 +86,7 @@ async function boot() {
       audioClips: audio.voice.size,
       musicMuted: audio.isMusicMuted(),
       musicMode: audio.getMusicMode(),
+      musicKey: audio.getMusicKey(),
       musicBuffers: audio.musicBuffers.size,
       sampleClips: audio.samples.size,
       leaves: playScene.leaves.map((leaf) => ({
@@ -161,12 +162,20 @@ async function boot() {
       return;
     }
     if (game.state === GameState.MENU) {
+      if (levelsMenuScene.hitBack(x, y)) {
+        clearAudioTimers();
+        audio.stopVoices();
+        audio.stopSamples();
+        calibrationScene.reset();
+        game.state = GameState.CALIBRATION;
+        return;
+      }
       const level = levelsMenuScene.hit(x, y, game);
       if (level !== null) {
         clearAudioTimers();
         audio.stopVoices();
         audio.stopSamples();
-        audio.setMusicMode('gameplay');
+        audio.setMusicMode('gameplay', level);
         playScene.reset();
         startLevel(game, level);
         playLater(AUDIO_DELAY_MS.levelStart, () => {
@@ -185,7 +194,7 @@ async function boot() {
       playScene.reset();
       const nextState = /** @type {string} */ (game.state);
       if (nextState === GameState.PLAYING) {
-        audio.setMusicMode('gameplay');
+        audio.setMusicMode('gameplay', game.currentLevel);
         playLater(AUDIO_DELAY_MS.nextLevel, () => {
           if (game.state === GameState.PLAYING) {
             audio.playWord(game.currentLevel);
@@ -207,8 +216,8 @@ async function boot() {
         clearAudioTimers();
         audio.stopVoices();
         audio.stopSamples();
-        audio.setMusicMode('gameplay');
         repeatLevel(game);
+        audio.setMusicMode('gameplay', game.currentLevel);
         playScene.reset();
         playLater(AUDIO_DELAY_MS.levelStart, () => {
           if (game.state === GameState.PLAYING) {
@@ -219,8 +228,8 @@ async function boot() {
         clearAudioTimers();
         audio.stopVoices();
         audio.stopSamples();
-        audio.setMusicMode('gameplay');
         quitToMenu(game);
+        audio.setMusicMode('gameplay', game.currentLevel);
         playScene.reset();
       }
       return;
@@ -249,7 +258,7 @@ async function boot() {
         clearAudioTimers();
         audio.stopVoices();
         audio.stopSamples();
-        audio.setMusicMode('gameplay');
+        audio.setMusicMode('gameplay', 0);
         game.state = GameState.MENU;
       }
       return;
@@ -281,7 +290,7 @@ async function boot() {
         } else {
           playLater(220, () => {
             if (game.state === GameState.PLAYING) {
-              audio.playSoloClap();
+              audio.playClap();
             }
           });
         }

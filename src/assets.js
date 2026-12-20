@@ -21,4 +21,6 @@ export const ART = {
   uiBanner: 'public/assets/ui/banner.png',
   handOpen: 'public/assets/ui/hand-open.png',
   handFist: 'public/assets/ui/hand-fist.png',
+  handOpenRed: 'public/assets/ui/hand-open-red.png',
+  handFistRed: 'public/assets/ui/hand-fist-red.png',
 };
