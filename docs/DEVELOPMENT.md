@@ -127,6 +127,22 @@ per-letter boxes extracted from the design PDF. The hand cursor is the natural b
 `gemini_assets` (open hand and fist).
 The artwork belongs to the client and is not licensed for reuse.
 
+
+## Wall lab (without a projector)
+
+`wall.html` is an internal test page for the projected-wall version. It
+works without a projector or camera in simulation mode: a synthetic camera
+warps the expected projected frame into a perspective quad, applies a
+weak projector/camera color response and sensor noise, and simulates ball
+hits and a persistent arm. The page also supports a real camera device
+picker, four draggable calibration corners, a color calibration gradient
+and a debug overlay. Core code lives in `src/wall/` (`homography.js`
+for the four-corner mapping, `detector.js` for color fitting and patch
+tracking, `imaging.js` for sampling, and the lab scene/synthetic helpers)
+with tests in `tests/homography.test.js` and `tests/wallDetector.test.js`.
+Run `npm run serve` and open `/wall.html`; the lab is intentionally not
+included in the public build until wall mode is ready.
+
 ## Voice
 
 The 18 clips in `public/assets/audio/voice` were generated with SILMA TTS

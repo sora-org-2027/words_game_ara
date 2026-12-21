@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>إعداد الجدار — DataShow</title>
+    <link rel="icon" href="public/assets/art/clean/leaf.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="wall.css" />
+  </head>
+  <body class="wall-page">
+    <main class="wall-lab">
+      <header class="wall-header">
+        <div>
+          <h1>إعداد جدار DataShow</h1>
+          <p>معايرة الزوايا الأربع وكشف الكرات والأجسام — صفحة تجربة تعمل بدون بروجكتر.</p>
+        </div>
+        <span class="wall-badge">بدون بروجكتر</span>
+      </header>
+
+      <section class="wall-grid">
+        <div class="panel">
+          <h2>الصورة المتوقعة على الجدار</h2>
+          <canvas id="expected" width="1440" height="810"></canvas>
+          <p class="wall-hint">
+            هذه هي الصورة التي ستُعرض على الجدار. في وضع المحاكاة تُستخدم لتوليد صورة الكاميرا
+            الاصطناعية. الأحرف الكبيرة موضوعها في المنطقة الآمنة بعيداً عن الشريط السفلي.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>كاميرا الجدار والمعايرة</h2>
+          <div class="wall-controls">
+            <label>
+              المصدر
+              <select id="source">
+                <option value="sim">محاكاة (بدون كاميرا)</option>
+                <option value="camera">كاميرا حقيقية</option>
+              </select>
+            </label>
+            <label id="deviceWrap" hidden>
+              جهاز الكاميرا
+              <select id="device"></select>
+            </label>
+            <button id="calibrateColor" type="button">معايرة الألوان</button>
+            <button id="resetCorners" type="button">إعادة الزوايا</button>
+            <label class="wall-check">
+              <input id="debugOverlay" type="checkbox" checked />
+              الطبقة التشخيصية
+            </label>
+          </div>
+          <div class="wall-preview">
+            <canvas id="preview" width="640" height="360"></canvas>
+          </div>
+          <p id="status" class="wall-status">جارٍ التحميل...</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>اختبار الرمي</h2>
+        <p class="wall-hint">
+          في وضع المحاكاة اختر حرفاً لرمي كرة نحوه، أو اضغط «اختبار 10 رميات». جرّب أيضاً خيار الذراع
+          لرؤية كيف تُستبعد الأجسام الكبيرة الثابتة.
+        </p>
+        <div class="wall-controls" id="simTools">
+          <div id="throwButtons" class="wall-throws"></div>
+          <button id="autoTest" type="button">اختبار 10 رميات</button>
+          <label class="wall-check">
+            <input id="armOccluder" type="checkbox" />
+            ذراع/جسم ثابت أمام الجدار
+          </label>
+        </div>
+        <div class="wall-controls">
+          <button id="resetStats" type="button">تصفير</button>
+        </div>
+        <div id="stats" class="wall-stats"></div>
+        <ol id="log" class="wall-log"></ol>
+      </section>
+    </main>
+    <script type="module" src="src/wall/lab.js"></script>
+  </body>
+</html>
