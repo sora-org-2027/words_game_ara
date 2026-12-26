@@ -1,5 +1,32 @@
 # Journal
 
+## 2026-12-26 -- Game 1 deployed and hub pushed after meeting approval
+
+### What was done
+- Committed Game 1 changes as `eb9902c`, fast-forwarded `main` to `dev`, and pushed both branches to origin. Netlify auto-deployed `main`; live https://words-game-ara.netlify.app now serves WebP assets (old PNG returns 404, Level 1 WebP 200), and a live browser test passed splash -> calibration (open, fist, reopen) -> levels menu.
+- Committed hub changes as `6a77e66` and pushed `main` to origin. Hub deployment/domain remains for later per client direction.
+- Updated the shared lessons playbook with the live/pushed repo state.
+
+### Interface changes made
+- None beyond the already-built commits.
+
+### What I struggled with / broke
+- None.
+
+### Test status
+
+```
+Game 1: 62 passed (62), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+Live Game 1 browser flow: passed
+```
+
+### Handoff to next agent
+
+- Game 1 is live at commit `eb9902c`; hub code is pushed at `6a77e66` but undeployed.
+- Client recommended leaving hub for later; continue with her next Game 1 requests.
+- Release zips/tags still reference v0.3.0 until a new release is cut.
+
 ## 2026-12-26 -- Game 1 HUD, pause/game-over polish, extra leaves and wrong buzzer
 
 ### What was done
