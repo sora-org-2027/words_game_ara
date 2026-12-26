@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/core/levels.js';
-import { LEAF_W, createLeaves, shuffle } from '../src/core/leaves.js';
+import { EXTRA_LEAVES, LEAF_W, createLeaves, shuffle } from '../src/core/leaves.js';
 import { DESIGN_WIDTH } from '../src/render/draw.js';
 
 /**
@@ -24,11 +24,17 @@ describe('falling leaves', () => {
     expect(mixed).not.toEqual(original);
   });
 
-  it('creates one leaf per letter, spread across the screen width', () => {
+  it('creates extra shuffled leaves, spread across the screen width', () => {
     const letters = LEVELS[0].letters;
     const leaves = createLeaves(letters, seeded(11));
-    expect(leaves).toHaveLength(letters.length);
-    expect(leaves.map((leaf) => leaf.letter).sort()).toEqual([...letters].sort());
+    expect(leaves).toHaveLength(letters.length + EXTRA_LEAVES);
+    const counts = new Map();
+    for (const letter of leaves.map((leaf) => leaf.letter)) {
+      counts.set(letter, (counts.get(letter) || 0) + 1);
+    }
+    for (const letter of letters) {
+      expect(counts.get(letter) || 0).toBeGreaterThanOrEqual(1);
+    }
     for (const leaf of leaves) {
       expect(leaf.x).toBeGreaterThanOrEqual(32);
       expect(leaf.x).toBeLessThanOrEqual(DESIGN_WIDTH - LEAF_W - 32);

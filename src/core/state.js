@@ -1,7 +1,7 @@
 /**
  * Game state machine.
  *
- * States: splash, instructions, calibration, menu, playing,
+ * States: splash, calibration, menu, playing,
  * level-complete, game-over, final.
  *
  * Rules:
@@ -17,7 +17,6 @@ import { LEVELS } from './levels.js';
 
 export const GameState = Object.freeze({
   SPLASH: 'splash',
-  INSTRUCTIONS: 'instructions',
   CALIBRATION: 'calibration',
   MENU: 'menu',
   PLAYING: 'playing',

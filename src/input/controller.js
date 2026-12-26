@@ -34,6 +34,10 @@ export class InputController {
     if (!this.simulated) {
       const { HandTracking } = await import('./handTracking.js');
       this.tracking = new HandTracking();
+      this.tracking.setThresholds({
+        closedMax: this.calibration.closedMax,
+        openMin: this.calibration.openMin,
+      });
       await this.tracking.start();
     }
   }

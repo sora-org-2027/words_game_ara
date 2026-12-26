@@ -69,11 +69,12 @@ describe('pause and quit', () => {
   it('keeps menu and exit as separate actions on pause, game over and final screens', () => {
     playScene.confirmQuit = false;
     playScene.confirmExit = false;
-    expect(playScene.hitPaused(580, 460)).toBe('resume');
-    expect(playScene.hitPaused(850, 550)).toBe('exit');
+    expect(playScene.hitPaused(580, 415)).toBe('resume');
+    expect(playScene.hitPaused(850, 500)).toBe('exit');
     playScene.confirmExit = true;
     expect(playScene.hitPaused(590, 540)).toBe('confirm-yes');
     expect(playScene.hitGameOver(950, 500)).toBe('exit');
+    expect(playScene.hitGameOver(720, 500)).toBeNull();
     expect(finalScene.hit(850, 550)).toBe('exit');
     expect(finalScene.hit(550, 550)).toBe('menu');
   });

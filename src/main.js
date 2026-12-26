@@ -16,7 +16,6 @@ import {
   pauseGame,
   pickLetter,
   quitLevel,
-  quitToMenu,
   repeatLevel,
   resetGame,
   resumeGame,
@@ -29,7 +28,6 @@ import { drawGlove } from './render/cursor.js';
 import { loadImages } from './render/loader.js';
 import { calibrationScene } from './scenes/calibration.js';
 import { finalScene } from './scenes/final.js';
-import { instructionsScene } from './scenes/instructions.js';
 import { levelsMenuScene } from './scenes/levelsMenu.js';
 import { playScene } from './scenes/play.js';
 import { splashScene } from './scenes/splash.js';
@@ -52,10 +50,10 @@ async function boot() {
   fit();
 
   const scaleCanvas = () => {
-    const scale = Math.min(canvas.width / DESIGN_WIDTH, canvas.height / DESIGN_HEIGHT);
-    const offX = (canvas.width - DESIGN_WIDTH * scale) / 2;
-    const offY = (canvas.height - DESIGN_HEIGHT * scale) / 2;
-    ctx.setTransform(scale, 0, 0, scale, offX, offY);
+    // Fill the whole viewport so no empty bars appear on non-16:9 windows.
+    const scaleX = canvas.width / DESIGN_WIDTH;
+    const scaleY = canvas.height / DESIGN_HEIGHT;
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
   };
 
   const drawLoading = () => {
@@ -67,13 +65,33 @@ async function boot() {
   };
   drawLoading();
 
-  const testMode = new URLSearchParams(window.location.search).has('test');
+  const params = new URLSearchParams(window.location.search);
+  const testMode = params.has('test');
+  /** @type {any} */
+  let handoff = null;
+  try {
+    const raw = sessionStorage.getItem('sora_hub_handoff');
+    if (raw) {
+      handoff = JSON.parse(raw);
+      sessionStorage.removeItem('sora_hub_handoff');
+    }
+  } catch {
+    handoff = null;
+  }
+  const fromHub = params.get('from') === 'hub' || Boolean(handoff);
+  const hubUrl =
+    params.get('hub') ||
+    (handoff && typeof handoff.hubUrl === 'string' ? handoff.hubUrl : null) ||
+    (window.location.pathname.startsWith('/arabic')
+      ? new URL('/', window.location.href).href
+      : null);
+
   const audio = new AudioBus();
-  const [assets] = await Promise.all([loadImages(ART), audio.init(VOICE_CLIPS)]);
+  const assets = await loadImages(ART);
+  void audio.init(VOICE_CLIPS);
   audio.startMusic();
   const game = createGame();
   const input = new InputController(testMode ? installTestDriver() : null);
-
   if (testMode) {
     /** @type {{ __testProbe?: () => object }} */ (window).__testProbe = () => ({
       state: game.state,
@@ -86,6 +104,8 @@ async function boot() {
       phase: calibrationScene.phase,
       praise: calibrationScene.praise ? calibrationScene.praise.text : null,
       confirmExit: playScene.confirmExit,
+      fromHub,
+      hubUrl,
       audioClips: audio.voice.size,
       musicMuted: audio.isMusicMuted(),
       musicMode: audio.getMusicMode(),
@@ -101,7 +121,7 @@ async function boot() {
     });
   }
 
-  await input.start();
+  void input.start();
   await document.fonts.load('700 44px Cairo');
   await document.fonts.load('700 84px Cairo');
   let lastCursorAt = 0;
@@ -143,13 +163,16 @@ async function boot() {
    * Reset the whole session and return to the splash screen.
    * @param {number} now
    */
-  const exitToSplash = (now) => {
+  const exitGame = (now) => {
     clearAudioTimers();
     audio.stopVoices();
     audio.stopSamples();
+    if (hubUrl) {
+      window.location.assign(hubUrl);
+      return;
+    }
     playScene.reset();
     calibrationScene.reset();
-    instructionsScene.reset();
     splashScene.started = 0;
     lastCursorAt = now;
     lastCalibrationPraise = 0;
@@ -164,7 +187,10 @@ async function boot() {
    * @param {number} now
    */
   const handleCatch = (x, y, now) => {
-    if (game.state === GameState.INSTRUCTIONS || game.state === GameState.CALIBRATION) {
+    if (game.state === GameState.CALIBRATION) {
+      return;
+    }
+    if (game.state === GameState.PLAYING && now < playScene.introUntil) {
       return;
     }
     if (game.state === GameState.MENU) {
@@ -176,7 +202,8 @@ async function boot() {
         audio.setMusicMode('gameplay', level);
         playScene.reset();
         startLevel(game, level);
-        playLater(AUDIO_DELAY_MS.levelStart, () => {
+        const introMs = playScene.startIntro(now);
+        playLater(AUDIO_DELAY_MS.levelStart + introMs, () => {
           if (game.state === GameState.PLAYING && game.currentLevel === level) {
             audio.playWord(level);
           }
@@ -221,15 +248,8 @@ async function boot() {
             audio.playWord(game.currentLevel);
           }
         });
-      } else if (option === 'quit') {
-        clearAudioTimers();
-        audio.stopVoices();
-        audio.stopSamples();
-        quitToMenu(game);
-        audio.setMusicMode('gameplay', game.currentLevel);
-        playScene.reset();
       } else if (option === 'exit') {
-        exitToSplash(now);
+        exitGame(now);
       }
       return;
     }
@@ -251,7 +271,7 @@ async function boot() {
         audio.toggleMusic();
       } else if (choice === 'confirm-yes') {
         if (playScene.confirmExit) {
-          exitToSplash(now);
+          exitGame(now);
         } else {
           quitLevel(game);
           playScene.reset();
@@ -271,7 +291,7 @@ async function boot() {
         audio.setMusicMode('gameplay', 0);
         game.state = GameState.MENU;
       } else if (choice === 'exit') {
-        exitToSplash(now);
+        exitGame(now);
       }
       return;
     }
@@ -348,13 +368,8 @@ async function boot() {
       }
       splashScene.draw(ctx, assets);
       if (splashScene.update(now)) {
-        instructionsScene.reset();
-        game.state = GameState.INSTRUCTIONS;
-      }
-    } else if (game.state === GameState.INSTRUCTIONS) {
-      instructionsScene.draw(ctx, assets, now);
-      if (instructionsScene.update(input, now)) {
         calibrationScene.reset();
+        calibrationScene.since = now;
         lastCalibrationPraise = 0;
         game.state = GameState.CALIBRATION;
       }

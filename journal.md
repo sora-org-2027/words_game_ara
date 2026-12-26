@@ -1,5 +1,210 @@
 # Journal
 
+## 2026-12-26 -- Game 1 HUD, pause/game-over polish, extra leaves and wrong buzzer
+
+### What was done
+- Pause audio button changed from text to a drawn speaker icon with sound waves; muted state shows a red X.
+- Removed the «اختر مستوى» game-over button; repeat and exit are now the only two buttons, centered. Removed the dead game-over quit branch and unused import from main.js.
+- Pause menu buttons moved up (rows y=380 and 468; confirm buttons y=480) so they sit comfortably inside the wooden board.
+- HUD aligned: pause button y=18 (same as score/hearts planks, h=64); score/hearts text/icon centers at y=50; hearts centered evenly in the plank at 52px spacing, size 36.
+- Leaves: added 4 extra shuffled distractor letters per level (level 1 = 13 leaves, levels 2/3 = 12), still shuffled across letters, lanes and rows.
+- Audio: wired the loaded `wrong.mp3` game-show buzzer into `playEffect('wrong')` (0.85 gain), with synth only as fallback; matches docs/credits.
+- Tests updated for the new HUD/pause positions, removed game-over button and extra leaves. Browser verified play HUD, pause menu icon/button positions, game over state and 13 leaves.
+
+### Interface changes made
+- Pause audio button is icon-only (no label); game-over hit map no longer returns quit.
+- Leaves count is letters.length + 4.
+
+### What I struggled with / broke
+- The recorded wrong buzzer had been loaded but never used since the earlier commit; found by grepping playback paths. Logged in the lessons ledger.
+
+### Test status
+
+```
+Game 1: 62 passed (62), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+```
+
+### Handoff to next agent
+
+- Changes remain uncommitted; live Game 1 v0.3.0 and hub undeployed.
+- Confirm with client whether the reported "hitting" sound was the wrong-answer synth now replaced by the buzzer, or another trigger.
+
+## 2026-12-26 -- Calibration prompt enforcement
+
+### What was done
+- Calibration now requires the hand cursor inside the dashed frame for every step (open, fist, reopen), matching the prompt; outside the frame resets the hold. Added «داخل الإطار» to fist and reopen titles so wording and rule agree.
+- Added two calibration scene tests: outside-frame rejection, and the complete open -> fist -> reopen flow including result thresholds.
+
+### Interface changes made
+- Calibration scene update checks cursor bounds against AREA before any gesture phase.
+
+### What I struggled with / broke
+- The inside-frame check had been dropped when the stars/reach screen was removed; restored and covered by tests.
+
+### Test status
+
+```
+Game 1: 62 passed (62), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+```
+
+### Handoff to next agent
+
+- Changes remain uncommitted; live Game 1 v0.3.0 and hub undeployed, pending approval.
+- Keep every prompt and its acceptance condition in sync; add outside-condition tests for future games.
+
+## 2026-12-26 -- Calibration correction: open -> fist -> reopen, no stars
+
+### What was done
+- Corrected the onboarding over-cut: restored calibration inside Game 1 with open hand -> fist -> reopen open hand, removed the stars/reach screen and all reach-point collection. Holds are short (open 500ms, fist 420ms, reopen 300ms, praise 320/420ms).
+- Calibration now runs on every launch, including from the hub: splash -> calibration -> menu. The hub handoff still supplies `hubUrl` for exiting back to the hub, but no longer skips calibration.
+- Result keeps `reach: null`, so input uses the central-50% default mapping for edges.
+- Updated the shared playbook, `AGENTS.md`, `docs/DEVELOPMENT.md` and the mistakes ledger to reflect the corrected requirement.
+
+### Interface changes made
+- Calibration phases: open -> fist -> confirm -> done.
+- Removed `computeReach`/star/demo-from-calibration logic from the calibration scene.
+- Hub launches no longer jump from splash to menu; they go through calibration.
+
+### What I struggled with / broke
+- Misread the earlier feedback as "remove open step and skip hub calibration"; the client meant reduce steps by removing stars and keeping open/close screens inside the game. Logged in the shared mistakes ledger.
+
+### Test status
+
+```
+Game 1: 60 passed (60), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+Browser: direct and hub launches verified splash -> open -> fist -> reopen -> menu
+```
+
+### Handoff to next agent
+
+- Changes remain uncommitted; live Game 1 is v0.3.0 and hub undeployed.
+- Remember: reduce onboarding steps, never remove calibration itself; verify hub and direct paths.
+
+## 2026-12-26 -- Updated platform PDF layout, alpha hit bounds and lessons playbook
+
+### What was done
+- Read the updated 3-page `sora games platform.pdf` (logo, hub, mode; setup and foreign-reference pages removed). Re-extracted all hub UI artwork from the new PDF, converted to WebP and replaced the old assets (logo 1200px, new smaller Arabic card without the old hand logo, updated frames).
+- Hub CSS now matches the updated PDF frames exactly: new card positions/sizes, mode title/card positions, brand hidden on the mode screen (PDF page 3 has no logo). Top icons returned to PDF positions, but targeting now uses per-icon/image alpha bounds (`HIT_BOUNDS`) plus a smaller hover pad so audio and settings no longer collide or mis-highlight. Browser-verified hover audio/gear, mode gaps, no brand on mode.
+- Game 1 docs updated for hub-launch splash flow.
+- Saved durable working memory for future games: `~/my_work/freelance/sora/knowledge/sora-games-lessons.md` (product rules, architecture, same-origin handoff, audio/autoplay, asset pipeline, testing lessons, mistakes ledger), added reusable rules to `words_game_ara/AGENTS.md`, and created `sora_games/AGENTS.md`.
+
+### Interface changes made
+- Hub CSS frames updated to PDF 2026-12-26 layouts; `.topbar.is-mode .brand { display:none }`.
+- Hub `getHotspots()` uses `HIT_BOUNDS` alpha fractions; hover pad 0.004 x 0.006.
+- Updated hub WebP assets from latest PDF (sora-logo 1200px, new game-arabic crop, etc.).
+
+### What I struggled with / broke
+- None new; confirmed updated PDF still keeps speaker/gear PDF boxes adjacent, so the real fix was alpha-bounded hit boxes rather than moving icons away from the design.
+
+### Test status
+
+```
+Game 1: 60 passed (60), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean; browser flows verified
+```
+
+### Handoff to next agent
+
+- Both repos remain uncommitted; live Game 1 is v0.3.0 and hub is undeployed pending approval.
+- Shared playbook is the first reference for Games 2 and 3; keep it updated.
+
+## 2026-12-26 -- Post-meeting polish: full-bleed UI, lighter assets and hub splash
+
+### What was done
+- Converted all runtime images to WebP and removed the old PNG/JPG files: Game 1 artwork 8.4 MB to 1.4 MB, hub UI 4.1 MB to 0.8 MB. Added the `.webp` MIME type to the packaged Go server and updated asset manifests, HTML, CSS and wall-lab paths.
+- Full-bleed layout: Game 1 canvas scales to fill the whole viewport with no black bars; hub background now covers the viewport while the 16:9 UI frame stays centered. Game 1 splash also now plays on hub launches before going straight to the levels menu (direct launches still go splash, calibration, menu); splash hold shortened to 2 s.
+- Hub Ora splash now uses the same full-screen background as the hub and animates the logo shrinking into the top-centre brand slot over 1.25 s.
+- Targeting polish: moved the audio icon away from settings, added gaps between the three mode cards, reduced hover padding, and switched the speaker icon to a dedicated muted WebP with a red slash; aria-label updates too. Restyled the hub hand hint and toast in the blue/white 3D Sora theme.
+- Load order: Game 1 loads images before starting non-critical audio fetches.
+- Validation: Game 1 60 tests, lint/typecheck/format/build clean; hub 3 tests and tsc clean; browser verified full-bleed hub/game, splash logo shrink, audio hover vs settings no longer overlapping, muted icon swap, hub mode gaps, and game splash on direct and hub launches.
+
+### Interface changes made
+- Runtime images use `.webp`; removed `speaker.webp` replaced by `speaker-muted.webp` state.
+- Hub `.bg` moved outside `.stage`; stage remains the 16:9 UI frame.
+- Game 1 `scaleCanvas` fills viewport non-uniformly; fromHub splash goes to menu after the splash.
+
+### What I struggled with / broke
+- Headless test browser blocks audio autoplay so hub music stays paused there; launcher autoplay flag remains required.
+- Full-bleed game canvas stretches horizontally on wide browser windows (about 13% at 1280x634); accepted to avoid bars while keeping every button on screen.
+
+### Test status
+
+```
+Game 1: 60 passed (60), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+```
+
+### Handoff to next agent
+
+- Changes remain uncommitted; live Game 1 is v0.3.0 and the hub is not deployed.
+- PDFs promised by the client are still pending for further theme matching.
+
+## 2026-12-26 -- Urgent feedback round 2: shorter onboarding, hub music, edge reach
+
+### What was done
+- Game 1 calibration: removed the open-hand welcome step, header and bottom prompt; now starts with the demo and keeps only stars reach, fist and reopen, with shorter holds and praise timings. Demos slowed: calibration 1.2s to 2.4s, pre-level intro 1.5s to 3.0s.
+- Reach fix: without a measured reach area (hub handoff or uncalibrated), `mapPalm` now maps the central 50 percent of the camera frame to the full screen so the edges are reachable; hub pointer mapping widened to the same 0.25 inset. Updated the calibration unit test.
+- Hub: removed the camera setup slide after the Sora logo (splash goes straight to the hub; setup asset and styles removed); added a looping two-track background music queue using the Game 1 gameplay tracks, muted/unmuted by the existing speaker icon.
+- Validation: Game 1 60 tests, lint, typecheck, format and build clean; hub 3 tests and tsc clean; browser checked splash-to-hub, music track load and mute toggles, calibration demo to reach to fist to confirm to menu.
+
+### Interface changes made
+- Removed hub setup screen/state; hub states are splash, hub and mode.
+- `mapPalm` maps the central frame onto the screen when no calibration exists.
+- Added hub music files under `public/assets/audio/music`.
+
+### What I struggled with / broke
+- Headless browser blocks audio autoplay, so hub music loaded and mute state changed but playback stayed paused in the test browser; the launcher autoplay flag is still required, as for Game 1.
+
+### Test status
+
+```
+Game 1: 60 passed (60), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+```
+
+### Handoff to next agent
+
+- Changes remain uncommitted; live Game 1 is still v0.3.0 and the hub is not deployed.
+- Meeting with the client is at 7:30 pm; collect remaining feedback before pushing/deploying.
+
+## 2026-12-26 -- Urgent hand-only onboarding and hub update
+
+### What was done
+- Hub: replaced the background, logo, game cards and mode screen with the updated platform artwork, added the new camera setup screen with a short open-hand hold, praise status and visible hand cursor.
+- Hub: mapped a generous central camera inset onto the full stage so the top audio/gear icons stay reachable without lifting the hand to the frame edge; the audio icon now hovers and toggles mute by catch.
+- Hub: routed Arabic Animals to same-origin `/arabic/` (local server proxy and Netlify `_redirects` proxy to the live Game 1 site), storing a sessionStorage handoff `{ hubUrl, calibration }` with `?from=hub&hub=...` so Game 1 starts at the levels menu with one camera permission and without waiting on audio/camera before the splash.
+- Game 1: removed the separate welcome/instructions scene and `GameState.INSTRUCTIONS`; splash goes straight to calibration with shorter holds, a ghost-hand demo before the star reach step, and a one-time pre-level play demo. Splash auto-advance timing was left unchanged.
+- Game 1: «خروج من اللعبة» on pause, game over and final returns to the hub when a hub URL/handoff exists; standalone launches still reset to splash. Levels-menu exits are unchanged.
+- Game 1: applied the updated levels board artwork (ZOO sign and flowers removed) to all three unlock states.
+- Validation: Game 1 vitest 60 passed, ESLint, typecheck, format and build clean; hub 3 tests and tsc clean. Browser checks covered setup → hub, audio hover/mute, handoff → game menu, calibration prompt/demo/reach/fist/confirm, pre-level intro, pause exit to hub, and standalone reset to splash.
+
+### Interface changes made
+- Removed `src/scenes/instructions.js` and `GameState.INSTRUCTIONS`.
+- Added hub handoff storage `sora_hub_handoff` and query parameters `from=hub`, `hub=...`.
+- Hub game URL is now relative `/arabic/` with Netlify `_redirects` proxy.
+- Added calibration phase `demo-reach` and `playScene.startIntro` / `inIntro`.
+
+### What I struggled with / broke
+- First calibration browser run mistimed waits against the 2.4 s splash; reran with phase polling and confirmed the full flow.
+- The updated Game 1 PDF page 2 difference was small and easy to miss; inspection showed the ZOO sign and flower bush were removed, so the three levels-menu images were regenerated from the new page while keeping the unlock states.
+
+### Test status
+
+```
+Game 1: 60 passed (60), lint/typecheck/format/build clean
+Hub: 3 passed (3), tsc clean
+```
+
+### Handoff to next agent
+
+- Both repos have uncommitted changes (Game 1 on `dev`, hub on `main`); live Game 1 still serves v0.3.0 and the hub is not deployed.
+- Push/deploy and rebuild the source/release zips only after approval.
+- Custom domain and hub deployment wait on the client's domain/DNS details; wall/projector hardware tuning still waits on hardware.
+- Next round follows client feedback from the meeting; splash auto-advance behavior is still awaiting confirmation.
+
 ## 2026-12-13 -- Repo boundaries and deployment prep
 
 ### What was done

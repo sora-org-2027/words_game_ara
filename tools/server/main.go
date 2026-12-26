@@ -50,6 +50,7 @@ func main() {
 		".mp3":  "audio/mpeg",
 		".png":  "image/png",
 		".jpg":  "image/jpeg",
+		".webp": "image/webp",
 		".svg":  "image/svg+xml",
 	} {
 		_ = mime.AddExtensionType(ext, typ)

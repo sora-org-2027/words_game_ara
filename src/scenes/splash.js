@@ -5,7 +5,7 @@
 
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../render/draw.js';
 
-const SPLASH_MS = 2400;
+const SPLASH_MS = 2000;
 
 export const splashScene = {
   started: 0,

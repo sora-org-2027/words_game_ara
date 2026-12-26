@@ -13,21 +13,21 @@ import { GameState, HEARTS_PER_LEVEL } from '../core/state.js';
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawOutlinedText, drawText } from '../render/draw.js';
 import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
-const PAUSE_BUTTON = { x: DESIGN_WIDTH - 96, y: 24, w: 64, h: 64 };
+const PAUSE_BUTTON = { x: DESIGN_WIDTH - 96, y: 18, w: 64, h: 64 };
+const INTRO_MS = 3000;
 const PAUSE_BUTTONS = {
-  resume: { x: 458, y: 428, w: 250, h: 72 },
-  mute: { x: 732, y: 428, w: 250, h: 72 },
-  quit: { x: 458, y: 516, w: 250, h: 72 },
-  exit: { x: 732, y: 516, w: 250, h: 72 },
+  resume: { x: 458, y: 380, w: 250, h: 72 },
+  mute: { x: 732, y: 380, w: 250, h: 72 },
+  quit: { x: 458, y: 468, w: 250, h: 72 },
+  exit: { x: 732, y: 468, w: 250, h: 72 },
 };
 const CONFIRM_BUTTONS = {
-  yes: { x: 500, y: 500, w: 180, h: 84 },
-  no: { x: 760, y: 500, w: 180, h: 84 },
+  yes: { x: 500, y: 480, w: 180, h: 84 },
+  no: { x: 760, y: 480, w: 180, h: 84 },
 };
 const GAME_OVER_BUTTONS = {
-  repeat: { x: 350, y: 470, w: 230, h: 80 },
-  quit: { x: 605, y: 470, w: 230, h: 80 },
-  exit: { x: 860, y: 470, w: 230, h: 80 },
+  repeat: { x: 440, y: 470, w: 230, h: 80 },
+  exit: { x: 770, y: 470, w: 230, h: 80 },
 };
 
 /**
@@ -69,6 +69,9 @@ export const playScene = {
   shake: null,
   confirmQuit: false,
   confirmExit: false,
+  introSince: 0,
+  introUntil: 0,
+  demoSeen: false,
   lastNow: 0,
 
   reset() {
@@ -79,6 +82,31 @@ export const playScene = {
     this.shake = null;
     this.confirmQuit = false;
     this.confirmExit = false;
+    this.introSince = 0;
+    this.introUntil = 0;
+  },
+
+  /**
+   * Show the short in-game demo once per session before the first level.
+   * @param {number} now
+   * @returns {number} how long the demo will run in milliseconds
+   */
+  startIntro(now) {
+    if (this.demoSeen) {
+      return 0;
+    }
+    this.demoSeen = true;
+    this.introSince = now;
+    this.introUntil = now + INTRO_MS;
+    return INTRO_MS;
+  },
+
+  /**
+   * @param {number} now
+   * @returns {boolean}
+   */
+  inIntro(now) {
+    return now < this.introUntil;
   },
 
   /**
@@ -99,7 +127,7 @@ export const playScene = {
     }
     const dt = Math.min(50, now - this.lastNow);
     this.lastNow = now;
-    if (game.state !== GameState.PLAYING) {
+    if (game.state !== GameState.PLAYING || now < this.introUntil) {
       return;
     }
     for (const leaf of this.leaves) {
@@ -150,7 +178,7 @@ export const playScene = {
   /**
    * @param {number} x
    * @param {number} y
-   * @returns {'resume' | 'quit' | 'exit' | null}
+   * @returns {'resume' | 'exit' | null}
    */
   hitGameOver(x, y) {
     if (
@@ -160,14 +188,6 @@ export const playScene = {
       y <= GAME_OVER_BUTTONS.repeat.y + GAME_OVER_BUTTONS.repeat.h
     ) {
       return 'resume';
-    }
-    if (
-      x >= GAME_OVER_BUTTONS.quit.x &&
-      x <= GAME_OVER_BUTTONS.quit.x + GAME_OVER_BUTTONS.quit.w &&
-      y >= GAME_OVER_BUTTONS.quit.y &&
-      y <= GAME_OVER_BUTTONS.quit.y + GAME_OVER_BUTTONS.quit.h
-    ) {
-      return 'quit';
     }
     if (
       x >= GAME_OVER_BUTTONS.exit.x &&
@@ -283,8 +303,74 @@ export const playScene = {
     if (game.state === GameState.PAUSED) {
       drawPaused(ctx, assets, this.confirmQuit, this.confirmExit, musicMuted);
     }
+
+    if (game.state === GameState.PLAYING && now < this.introUntil) {
+      drawIntro(ctx, assets, this.introSince, this.introUntil, now);
+    }
   },
 };
+
+/**
+ * Short visual demo shown once before the first level starts.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Record<string, HTMLImageElement>} assets
+ * @param {number} start
+ * @param {number} until
+ * @param {number} now
+ */
+function drawIntro(ctx, assets, start, until, now) {
+  const t = Math.min(1, Math.max(0, (now - start) / Math.max(1, until - start)));
+  ctx.fillStyle = 'rgba(15, 10, 5, 0.42)';
+  ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+  const card = { x: 400, y: 220, w: 640, h: 350 };
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = '#fff9d5';
+  ctx.beginPath();
+  ctx.roundRect(card.x, card.y, card.w, card.h, 36);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#f4b63f';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.roundRect(card.x, card.y, card.w, card.h, 36);
+  ctx.stroke();
+
+  drawText(ctx, 'كيف تلعب؟', 720, 282, 40, '#5b1a12');
+  drawText(ctx, 'حرّك يدك المفتوحة ثم اقبض على الحرف', 720, 334, 25, '#8a4b1f');
+
+  const leafX = 590;
+  const leafY = 500;
+  const grabbing = t > 0.68;
+  const leaf = assets.leaf;
+  if (leaf) {
+    ctx.save();
+    if (grabbing) {
+      ctx.shadowColor = '#ffd166';
+      ctx.shadowBlur = 26;
+    }
+    const wobble = grabbing ? Math.sin(now / 45) * 3 : 0;
+    ctx.drawImage(leaf, leafX - 46 + wobble, leafY - 68, 92, 136);
+    ctx.restore();
+  }
+
+  const hand = grabbing ? assets.handFist : assets.handOpen;
+  if (hand) {
+    const move = Math.min(1, t / 0.68);
+    const ease = 1 - (1 - move) * (1 - move);
+    const handX = 805 - 160 * ease;
+    const handY = 500;
+    const height = 92;
+    const width = (hand.width / hand.height) * height;
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 209, 102, 0.8)';
+    ctx.shadowBlur = 14;
+    ctx.drawImage(hand, handX - width / 2, handY - height / 2, width, height);
+    ctx.restore();
+  }
+}
 
 /**
  * @param {CanvasRenderingContext2D} ctx
@@ -381,11 +467,12 @@ function woodPlank(ctx, rect) {
  */
 function drawHud(ctx, game) {
   woodPlank(ctx, { x: 20, y: 18, w: 245, h: 64 });
-  drawText(ctx, `النقاط: ${game.score}`, 142, 52, 30, '#fff9d5');
+  drawText(ctx, `النقاط: ${game.score}`, 142, 50, 30, '#fff9d5');
 
   woodPlank(ctx, { x: DESIGN_WIDTH - 330, y: 18, w: 200, h: 64 });
+  const heartCenter = DESIGN_WIDTH - 230;
   for (let i = 0; i < HEARTS_PER_LEVEL; i += 1) {
-    heart(ctx, DESIGN_WIDTH - 160 - i * 46, 52, 34, i < game.hearts);
+    heart(ctx, heartCenter + 52 - i * 52, 50, 36, i < game.hearts);
   }
 
   woodPlank(ctx, PAUSE_BUTTON);
@@ -411,8 +498,51 @@ function drawGameOver(ctx, assets) {
   drawOutlinedText(ctx, 'انتهت المحاولات', cx, panel.y + 90, 70, '#fff9d5', '#5b1a12', 9);
   drawOutlinedText(ctx, 'ماذا تريد أن تفعل؟', cx, panel.y + 170, 32, '#fff3c4', '#5b1a12', 5);
   drawPanelButton(ctx, GAME_OVER_BUTTONS.repeat, 'أعد المستوى', 'gold', 26);
-  drawPanelButton(ctx, GAME_OVER_BUTTONS.quit, 'اختر مستوى', 'brown', 26);
   drawPanelButton(ctx, GAME_OVER_BUTTONS.exit, 'خروج من اللعبة', 'brown', 25);
+}
+
+/**
+ * Draw a speaker icon inside a button; a red slash marks muted music.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ x: number, y: number, w: number, h: number }} rect
+ * @param {boolean} muted
+ */
+function drawSpeakerIcon(ctx, rect, muted) {
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  ctx.save();
+  ctx.fillStyle = '#fff9d5';
+  ctx.strokeStyle = '#fff9d5';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 30, cy - 10);
+  ctx.lineTo(cx - 16, cy - 10);
+  ctx.lineTo(cx + 2, cy - 26);
+  ctx.lineTo(cx + 2, cy + 26);
+  ctx.lineTo(cx - 16, cy + 10);
+  ctx.lineTo(cx - 30, cy + 10);
+  ctx.closePath();
+  ctx.fill();
+  if (!muted) {
+    ctx.beginPath();
+    ctx.arc(cx + 4, cy, 13, -0.85, 0.85);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 4, cy, 24, -0.85, 0.85);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#ef476f';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(cx + 10, cy - 17);
+    ctx.lineTo(cx + 28, cy + 17);
+    ctx.moveTo(cx + 28, cy - 17);
+    ctx.lineTo(cx + 10, cy + 17);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 /**
@@ -429,13 +559,8 @@ function drawPaused(ctx, assets, confirmQuit, confirmExit, musicMuted) {
     drawOutlinedText(ctx, 'اللعبة متوقفة', cx, panel.y + 78, 72, '#fff9d5', '#5b1a12', 9);
     drawOutlinedText(ctx, 'أعد يدك واقبض للمتابعة', cx, panel.y + 158, 30, '#fff3c4', '#5b1a12', 5);
     drawPanelButton(ctx, PAUSE_BUTTONS.resume, 'متابعة', 'gold', 28);
-    drawPanelButton(
-      ctx,
-      PAUSE_BUTTONS.mute,
-      musicMuted ? 'تشغيل الموسيقى' : 'كتم الموسيقى',
-      'brown',
-      28
-    );
+    drawPanelButton(ctx, PAUSE_BUTTONS.mute, '', 'brown', 28);
+    drawSpeakerIcon(ctx, PAUSE_BUTTONS.mute, musicMuted);
     drawPanelButton(ctx, PAUSE_BUTTONS.quit, 'القائمة', 'brown', 28);
     drawPanelButton(ctx, PAUSE_BUTTONS.exit, 'خروج من اللعبة', 'brown', 26);
     return;

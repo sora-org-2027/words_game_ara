@@ -132,3 +132,16 @@ bd prime                # Refresh Beads context
 - Run the game with `npm run serve` (tools/serve.py). It sends Cache-Control no-store so a reload always runs the latest code.
 - If the browser appears to run old code, the service worker and cache are not the only suspects: this project has none. Cache entries from an earlier server without cache headers can survive. Open the page on a fresh port (a different origin has an empty cache) before debugging code that seems unchanged.
 - The launcher must start the browser with autoplay allowed (Chrome/Edge/Brave: --autoplay-policy=no-user-gesture-required; Firefox: profile pref media.autoplay.default=0). The game has no clicks, so browser autoplay policy would otherwise keep the sound silent forever.
+
+## Sora games reusable rules (updated 2026-12-26)
+
+- Full shared playbook and lessons ledger: `~/my_work/freelance/sora/knowledge/sora-games-lessons.md` (update it after every client round or discovered issue).
+- Keep runtime artwork WebP (convert new PNG/JPG, remove old files) and keep all asset URLs relative so the hub `/arabic/` same-origin proxy works.
+- Never add foreign reference screenshots or extra onboarding/welcome checks; calibration only: open hand -> fist -> reopen open hand (no stars screen, no welcome header). Every calibration step requires the hand cursor inside the dashed frame, matching the prompt text. Calibration runs on every launch including from the hub; the pre-level demo is 3s.
+- Every launch (hub or direct) shows the game splash, then calibration (open -> fist -> reopen), then the levels menu. `exitGame` returns to hub when `hub`/handoff exists, else resets to splash.
+- `mapPalm` without a measured reach maps the central 50% of the camera frame to the full screen; never fall back to raw 0..1 mapping.
+- Canvas fills the viewport with independent scaleX/scaleY (no letterbox bars). Test screenshots on a non-16:9 viewport (Firefox MCP renders 1280x634).
+- When `words game arabic.pdf` changes, regenerate `public/assets/ui/levels1-3.webp` and verify all pages with `mutool draw`/PIL; `pdfimages` + alpha bounds for new artwork.
+- Game 1 UI polish rules: HUD top elements aligned at y=18 h=64 and center y=50, hearts centered at 52px spacing; pause audio button is a speaker icon with red X when muted; no «اختر مستوى» on game over; pause buttons stay inside the wood board; leaves add 4 extra shuffled letters per level.
+- Gates: `npm run format && npm run lint && npm run typecheck && npm test && npm run build` and `(cd tools/server && go build .)`; browser-check with `?test=1` drivers.
+- Do not commit, push or deploy without explicit permission (conservative profile). Update `journal.md` at session end.

@@ -17,7 +17,7 @@ are in the [README](../README.md).
 ## Structure
 
 - `src/core` — level data, game state machine, rules and leaf distribution
-- `src/scenes` — splash, instructions, calibration, menu, play, final
+- `src/scenes` — splash, calibration, menu, play, final
 - `src/input` — MediaPipe hand tracking, gesture state, calibration
 - `src/render` — canvas helpers, hand cursor, wooden overlays, image loader
 - `src/audio.js` — decoded voice clips and synthesized effects
@@ -123,17 +123,37 @@ the exact per-letter boxes extracted from the design PDF. The hand cursor
 is the natural back-of-hand pair from the developer's `gemini_assets`
 (open hand and fist).
 
-The welcome screen (`instructions.js`) and calibration screen
-(`calibration.js`) are original canvas layouts drawn in the game's own
-zoo/cream/gold/wood palette with Cairo and the hand artwork. They replace
-the earlier pages that had been built from another game's reference
-screenshots; those reference images are not part of the repository or
-build. Calibration keeps the same gesture logic and adds a short
-encouraging praise state («أحسنت!» / «ممتاز!») after each successful step.
+The calibration screen (`calibration.js`) is an original canvas layout
+drawn in the game's own zoo/cream/gold/wood palette with Cairo and the hand
+artwork. It replaces the earlier pages that had been built from another
+game's reference screenshots; those reference images are not part of the
+repository or build. Runtime images are WebP (down from about 8.4 MB to 1.4 MB of game
+artwork) and the canvas fills the whole viewport instead of letterboxing.
+Every launch, including from the hub, shows the splash then calibration
+(open hand -> close fist -> open again) then the levels menu. The separate
+text-heavy welcome screen and the corner-star reach screen were removed by
+client request. Each calibration step has a short hold and a praise state
+(«أحسنت!» / «ممتاز!») with sparkles and a chime. A slower intro demo (3s)
+plays once before the first level starts. Without a reach area the central
+half of the camera frame maps onto the full screen so the edges stay
+reachable.
+
+When Game 1 is launched from the Sora hub, the hub stores a small
+same-origin handoff in sessionStorage so the game knows where to return on
+«خروج من اللعبة». The game still shows its splash and runs its own open /
+fist / reopen calibration before the levels menu, and starts the camera and
+MediaPipe in parallel with the first frame. Camera permission is asked
+once on the hub origin because `/arabic/` is served on that same origin
+(local server rewrites to the sibling repo; Netlify `_redirects` handles
+the deployed hub). The game no longer waits for voice clips or camera
+startup before drawing the splash, and static media/fonts/audio cache
+headers are set in `netlify.toml`.
+
 Exit options are separate: the existing levels-menu buttons stay as they
-are, while «خروج من اللعبة» on pause, game over and the final screen resets
-the whole session and returns to the splash screen. The artwork belongs to
-the client and is not licensed for reuse.
+are, while «خروج من اللعبة» on pause, game over and the final screen returns
+to the hub when `hub` was provided (or when running under `/arabic/`);
+without a hub URL it falls back to resetting the session to the splash
+screen. The artwork belongs to the client and is not licensed for reuse.
 
 
 ## Wall lab (without a projector)

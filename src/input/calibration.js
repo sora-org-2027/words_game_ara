@@ -73,7 +73,15 @@ export function computeReach(points) {
  */
 export function mapPalm(palm, reach) {
   if (!reach) {
-    return { x: palm.x, y: palm.y };
+    // No calibration (for example a hub handoff): map the comfortable
+    // centre of the camera frame onto the full screen so the edges are
+    // reachable without moving the hand out of view.
+    const margin = 0.25;
+    const span = 1 - margin * 2;
+    return {
+      x: Math.min(1, Math.max(0, (palm.x - margin) / span)),
+      y: Math.min(1, Math.max(0, (palm.y - margin) / span)),
+    };
   }
   const nx = (palm.x - reach.x0) / (reach.x1 - reach.x0);
   const ny = (palm.y - reach.y0) / (reach.y1 - reach.y0);

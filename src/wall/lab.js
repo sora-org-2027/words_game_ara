@@ -852,8 +852,8 @@ function bindEvents() {
 
 async function boot() {
   assets = {
-    level1: await loadImage('public/assets/art/levels/level1.png'),
-    leaf: await loadImage('public/assets/art/clean/leaf.png'),
+    level1: await loadImage('public/assets/art/levels/level1.webp'),
+    leaf: await loadImage('public/assets/art/clean/leaf.webp'),
   };
   await document.fonts.load('700 96px Cairo');
   await document.fonts.load('700 40px Cairo');

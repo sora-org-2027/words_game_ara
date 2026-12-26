@@ -10,6 +10,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../render/draw.js';
 export const LEAF_W = 116;
 export const LEAF_H = 170;
 export const FALL_SPEED = 34;
+export const EXTRA_LEAVES = 4;
 const EDGE_MARGIN = 90;
 
 /**
@@ -38,15 +39,20 @@ export function randomLeafX(random = Math.random) {
 }
 
 /**
- * Build the leaves of a level: shuffled letters at random independent
- * x and y positions, spread over the screen so they never form a line.
+ * Build the leaves of a level: the letters plus a few extra shuffled
+ * distractors, at random independent x and y positions spread over the
+ * screen so they never form a line.
  * @param {string[]} letters
  * @param {() => number} random
  * @returns {Array<{ letter: string, x: number, y: number, speed: number }>}
  */
 export function createLeaves(letters, random = Math.random) {
-  const count = letters.length;
-  const shuffled = shuffle(letters, random);
+  const pool = [...letters];
+  for (let i = 0; i < EXTRA_LEAVES; i += 1) {
+    pool.push(letters[Math.floor(random() * letters.length)]);
+  }
+  const count = pool.length;
+  const shuffled = shuffle(pool, random);
   const margin = EDGE_MARGIN;
   const usable = DESIGN_WIDTH - LEAF_W - margin * 2;
   const laneStep = count > 1 ? usable / (count - 1) : 0;
