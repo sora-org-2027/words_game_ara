@@ -5,7 +5,8 @@
 import { DESIGN_HEIGHT, DESIGN_WIDTH, drawOutlinedText } from '../render/draw.js';
 import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
-const BUTTON = { x: 570, y: 515, w: 300, h: 70 };
+const MENU_BUTTON = { x: 430, y: 515, w: 270, h: 70 };
+const EXIT_BUTTON = { x: 740, y: 515, w: 270, h: 70 };
 
 const CONFETTI = ['#ffd166', '#f4a02e', '#ef476f', '#06d6a0', '#8ecae6'];
 
@@ -54,15 +55,32 @@ export const finalScene = {
       5
     );
     drawOutlinedText(ctx, `النقاط: ${game.score}`, cx, panel.y + 225, 48, '#ffe08a', '#5b1a12', 6);
-    drawPanelButton(ctx, BUTTON, 'ارجع للقائمة', 'gold');
+    drawPanelButton(ctx, MENU_BUTTON, 'ارجع للقائمة', 'gold', 27);
+    drawPanelButton(ctx, EXIT_BUTTON, 'خروج من اللعبة', 'brown', 26);
   },
 
   /**
    * @param {number} x
    * @param {number} y
-   * @returns {boolean} whether the button was caught
+   * @returns {'menu' | 'exit' | null}
    */
   hit(x, y) {
-    return x >= BUTTON.x && x <= BUTTON.x + BUTTON.w && y >= BUTTON.y && y <= BUTTON.y + BUTTON.h;
+    if (
+      x >= MENU_BUTTON.x &&
+      x <= MENU_BUTTON.x + MENU_BUTTON.w &&
+      y >= MENU_BUTTON.y &&
+      y <= MENU_BUTTON.y + MENU_BUTTON.h
+    ) {
+      return 'menu';
+    }
+    if (
+      x >= EXIT_BUTTON.x &&
+      x <= EXIT_BUTTON.x + EXIT_BUTTON.w &&
+      y >= EXIT_BUTTON.y &&
+      y <= EXIT_BUTTON.y + EXIT_BUTTON.h
+    ) {
+      return 'exit';
+    }
+    return null;
   },
 };

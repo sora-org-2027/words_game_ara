@@ -115,17 +115,25 @@ and macOS packages use their own launchers.
 
 The three level scenes are composed from the client's clean design: the
 zoo background, the animal of each level and the word board. The UI screens
-are extracted from the same design: the title board splash, the setup page,
-the one-player position setup (with the 1P figure hollow except its red arm
-and the baked back arrow removed), the setup illustration full screen, and the
-levels board with three unlock variants.
-The clean wooden board (without numbers) was extracted from page 6 of the
-design PDF and is used as the banner behind every overlay, with the text and
-buttons drawn on the wood. The falling leaves use the
-clean leaf image. The progress highlight is a golden glow using the exact
-per-letter boxes extracted from the design PDF. The hand cursor is the natural back-of-hand pair from the developer's
-`gemini_assets` (open hand and fist).
-The artwork belongs to the client and is not licensed for reuse.
+extracted from the clean design are the title board splash, the levels
+board with three unlock variants, and the clean wooden board used behind
+every overlay, with text and buttons drawn on the wood. The falling leaves
+use the clean leaf image. The progress highlight is a golden glow using
+the exact per-letter boxes extracted from the design PDF. The hand cursor
+is the natural back-of-hand pair from the developer's `gemini_assets`
+(open hand and fist).
+
+The welcome screen (`instructions.js`) and calibration screen
+(`calibration.js`) are original canvas layouts drawn in the game's own
+zoo/cream/gold/wood palette with Cairo and the hand artwork. They replace
+the earlier pages that had been built from another game's reference
+screenshots; those reference images are not part of the repository or
+build. Calibration keeps the same gesture logic and adds a short
+encouraging praise state («أحسنت!» / «ممتاز!») after each successful step.
+Exit options are separate: the existing levels-menu buttons stay as they
+are, while «خروج من اللعبة» on pause, game over and the final screen resets
+the whole session and returns to the splash screen. The artwork belongs to
+the client and is not licensed for reuse.
 
 
 ## Wall lab (without a projector)

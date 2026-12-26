@@ -60,6 +60,14 @@ export function createGame() {
 }
 
 /**
+ * Clear all progress and return to a fresh splash state.
+ * @param {ReturnType<typeof createGame>} game
+ */
+export function resetGame(game) {
+  Object.assign(game, createGame());
+}
+
+/**
  * Pause a running level.
  * @param {{ state: string, pausedFrom: string }} game
  */

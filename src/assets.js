@@ -13,8 +13,6 @@ export const ART = {
   level2: 'public/assets/art/levels/level2.png',
   level3: 'public/assets/art/levels/level3.png',
   uiSplash: 'public/assets/ui/splash.png',
-  uiSetup: 'public/assets/ui/setup.png',
-  uiPosition: 'public/assets/ui/position.png',
   uiLevels1: 'public/assets/ui/levels1.png',
   uiLevels2: 'public/assets/ui/levels2.png',
   uiLevels3: 'public/assets/ui/levels3.png',

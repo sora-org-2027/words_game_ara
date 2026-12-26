@@ -15,17 +15,19 @@ import { drawOverlayBase, drawPanelButton } from '../render/overlay.js';
 
 const PAUSE_BUTTON = { x: DESIGN_WIDTH - 96, y: 24, w: 64, h: 64 };
 const PAUSE_BUTTONS = {
-  resume: { x: 340, y: 470, w: 220, h: 84 },
-  mute: { x: 610, y: 470, w: 220, h: 84 },
-  quit: { x: 880, y: 470, w: 220, h: 84 },
+  resume: { x: 458, y: 428, w: 250, h: 72 },
+  mute: { x: 732, y: 428, w: 250, h: 72 },
+  quit: { x: 458, y: 516, w: 250, h: 72 },
+  exit: { x: 732, y: 516, w: 250, h: 72 },
 };
 const CONFIRM_BUTTONS = {
   yes: { x: 500, y: 500, w: 180, h: 84 },
   no: { x: 760, y: 500, w: 180, h: 84 },
 };
 const GAME_OVER_BUTTONS = {
-  repeat: { x: 400, y: 470, w: 280, h: 84 },
-  quit: { x: 760, y: 470, w: 280, h: 84 },
+  repeat: { x: 350, y: 470, w: 230, h: 80 },
+  quit: { x: 605, y: 470, w: 230, h: 80 },
+  exit: { x: 860, y: 470, w: 230, h: 80 },
 };
 
 /**
@@ -66,6 +68,7 @@ export const playScene = {
   /** @type {{ letter: string, until: number } | null} */
   shake: null,
   confirmQuit: false,
+  confirmExit: false,
   lastNow: 0,
 
   reset() {
@@ -75,6 +78,7 @@ export const playScene = {
     this.flying = null;
     this.shake = null;
     this.confirmQuit = false;
+    this.confirmExit = false;
   },
 
   /**
@@ -89,6 +93,7 @@ export const playScene = {
       this.flying = null;
       this.shake = null;
       this.confirmQuit = false;
+      this.confirmExit = false;
       this.lastNow = now;
       return;
     }
@@ -145,7 +150,7 @@ export const playScene = {
   /**
    * @param {number} x
    * @param {number} y
-   * @returns {'resume' | 'quit' | null}
+   * @returns {'resume' | 'quit' | 'exit' | null}
    */
   hitGameOver(x, y) {
     if (
@@ -164,16 +169,24 @@ export const playScene = {
     ) {
       return 'quit';
     }
+    if (
+      x >= GAME_OVER_BUTTONS.exit.x &&
+      x <= GAME_OVER_BUTTONS.exit.x + GAME_OVER_BUTTONS.exit.w &&
+      y >= GAME_OVER_BUTTONS.exit.y &&
+      y <= GAME_OVER_BUTTONS.exit.y + GAME_OVER_BUTTONS.exit.h
+    ) {
+      return 'exit';
+    }
     return null;
   },
 
   /**
    * @param {number} x
    * @param {number} y
-   * @returns {'resume' | 'mute' | 'quit' | 'confirm-yes' | 'confirm-no' | null}
+   * @returns {'resume' | 'mute' | 'quit' | 'exit' | 'confirm-yes' | 'confirm-no' | null}
    */
   hitPaused(x, y) {
-    if (this.confirmQuit) {
+    if (this.confirmQuit || this.confirmExit) {
       for (const [name, rect] of Object.entries(CONFIRM_BUTTONS)) {
         if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) {
           return name === 'yes' ? 'confirm-yes' : 'confirm-no';
@@ -183,7 +196,7 @@ export const playScene = {
     }
     for (const [name, rect] of Object.entries(PAUSE_BUTTONS)) {
       if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) {
-        return /** @type {'resume' | 'mute' | 'quit'} */ (name);
+        return /** @type {'resume' | 'mute' | 'quit' | 'exit'} */ (name);
       }
     }
     return null;
@@ -268,7 +281,7 @@ export const playScene = {
     }
 
     if (game.state === GameState.PAUSED) {
-      drawPaused(ctx, assets, this.confirmQuit, musicMuted);
+      drawPaused(ctx, assets, this.confirmQuit, this.confirmExit, musicMuted);
     }
   },
 };
@@ -397,34 +410,52 @@ function drawGameOver(ctx, assets) {
   const cx = panel.x + panel.w / 2;
   drawOutlinedText(ctx, 'انتهت المحاولات', cx, panel.y + 90, 70, '#fff9d5', '#5b1a12', 9);
   drawOutlinedText(ctx, 'ماذا تريد أن تفعل؟', cx, panel.y + 170, 32, '#fff3c4', '#5b1a12', 5);
-  drawPanelButton(ctx, GAME_OVER_BUTTONS.repeat, 'أعد المستوى', 'gold');
-  drawPanelButton(ctx, GAME_OVER_BUTTONS.quit, 'اختر مستوى', 'brown');
+  drawPanelButton(ctx, GAME_OVER_BUTTONS.repeat, 'أعد المستوى', 'gold', 26);
+  drawPanelButton(ctx, GAME_OVER_BUTTONS.quit, 'اختر مستوى', 'brown', 26);
+  drawPanelButton(ctx, GAME_OVER_BUTTONS.exit, 'خروج من اللعبة', 'brown', 25);
 }
 
 /**
  * @param {CanvasRenderingContext2D} ctx
  * @param {Record<string, HTMLImageElement>} assets
  * @param {boolean} confirmQuit
+ * @param {boolean} confirmExit
  * @param {boolean} musicMuted
  */
-function drawPaused(ctx, assets, confirmQuit, musicMuted) {
+function drawPaused(ctx, assets, confirmQuit, confirmExit, musicMuted) {
   const panel = drawOverlayBase(ctx, assets);
   const cx = panel.x + panel.w / 2;
-  if (!confirmQuit) {
-    drawOutlinedText(ctx, 'اللعبة متوقفة', cx, panel.y + 80, 72, '#fff9d5', '#5b1a12', 9);
-    drawOutlinedText(ctx, 'أعد يدك واقبض للمتابعة', cx, panel.y + 160, 30, '#fff3c4', '#5b1a12', 5);
-    drawPanelButton(ctx, PAUSE_BUTTONS.resume, 'متابعة', 'gold');
+  if (!confirmQuit && !confirmExit) {
+    drawOutlinedText(ctx, 'اللعبة متوقفة', cx, panel.y + 78, 72, '#fff9d5', '#5b1a12', 9);
+    drawOutlinedText(ctx, 'أعد يدك واقبض للمتابعة', cx, panel.y + 158, 30, '#fff3c4', '#5b1a12', 5);
+    drawPanelButton(ctx, PAUSE_BUTTONS.resume, 'متابعة', 'gold', 28);
     drawPanelButton(
       ctx,
       PAUSE_BUTTONS.mute,
       musicMuted ? 'تشغيل الموسيقى' : 'كتم الموسيقى',
-      'brown'
+      'brown',
+      28
     );
-    drawPanelButton(ctx, PAUSE_BUTTONS.quit, 'القائمة', 'brown');
+    drawPanelButton(ctx, PAUSE_BUTTONS.quit, 'القائمة', 'brown', 28);
+    drawPanelButton(ctx, PAUSE_BUTTONS.exit, 'خروج من اللعبة', 'brown', 26);
     return;
   }
-  drawOutlinedText(ctx, 'هل تريد الخروج؟', cx, panel.y + 80, 72, '#fff9d5', '#5b1a12', 9);
-  drawOutlinedText(ctx, 'ستفقد نقاط هذا المستوى', cx, panel.y + 160, 30, '#fff3c4', '#5b1a12', 5);
+  if (confirmExit) {
+    drawOutlinedText(
+      ctx,
+      'هل تريد الخروج من اللعبة؟',
+      cx,
+      panel.y + 80,
+      58,
+      '#fff9d5',
+      '#5b1a12',
+      9
+    );
+    drawOutlinedText(ctx, 'ستفقد تقدمك في اللعبة', cx, panel.y + 160, 32, '#fff3c4', '#5b1a12', 5);
+  } else {
+    drawOutlinedText(ctx, 'هل تريد الخروج؟', cx, panel.y + 80, 72, '#fff9d5', '#5b1a12', 9);
+    drawOutlinedText(ctx, 'ستفقد نقاط هذا المستوى', cx, panel.y + 160, 30, '#fff3c4', '#5b1a12', 5);
+  }
   drawPanelButton(ctx, CONFIRM_BUTTONS.yes, 'نعم', 'red');
   drawPanelButton(ctx, CONFIRM_BUTTONS.no, 'لا', 'brown');
 }

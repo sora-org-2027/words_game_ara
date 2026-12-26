@@ -18,6 +18,7 @@ import {
   quitLevel,
   quitToMenu,
   repeatLevel,
+  resetGame,
   resumeGame,
   startLevel,
 } from './core/state.js';
@@ -83,6 +84,8 @@ async function boot() {
       score: game.score,
       camera: input.calibration,
       phase: calibrationScene.phase,
+      praise: calibrationScene.praise ? calibrationScene.praise.text : null,
+      confirmExit: playScene.confirmExit,
       audioClips: audio.voice.size,
       musicMuted: audio.isMusicMuted(),
       musicMode: audio.getMusicMode(),
@@ -102,6 +105,7 @@ async function boot() {
   await document.fonts.load('700 44px Cairo');
   await document.fonts.load('700 84px Cairo');
   let lastCursorAt = 0;
+  let lastCalibrationPraise = 0;
 
   // Audio sequencing: a new state stops the previous voice, then each
   // clip is scheduled after the previous one has had room to finish.
@@ -133,6 +137,24 @@ async function boot() {
       play();
     }, delay);
     audioTimers.add(timer);
+  };
+
+  /**
+   * Reset the whole session and return to the splash screen.
+   * @param {number} now
+   */
+  const exitToSplash = (now) => {
+    clearAudioTimers();
+    audio.stopVoices();
+    audio.stopSamples();
+    playScene.reset();
+    calibrationScene.reset();
+    instructionsScene.reset();
+    splashScene.started = 0;
+    lastCursorAt = now;
+    lastCalibrationPraise = 0;
+    resetGame(game);
+    audio.setMusicMode('gameplay', 0);
   };
 
   /**
@@ -206,6 +228,8 @@ async function boot() {
         quitToMenu(game);
         audio.setMusicMode('gameplay', game.currentLevel);
         playScene.reset();
+      } else if (option === 'exit') {
+        exitToSplash(now);
       }
       return;
     }
@@ -215,26 +239,39 @@ async function boot() {
       const choice = playScene.hitPaused(x, y);
       if (choice === 'resume') {
         playScene.confirmQuit = false;
+        playScene.confirmExit = false;
         resumeGame(game);
       } else if (choice === 'quit') {
         playScene.confirmQuit = true;
+        playScene.confirmExit = false;
+      } else if (choice === 'exit') {
+        playScene.confirmQuit = false;
+        playScene.confirmExit = true;
       } else if (choice === 'mute') {
         audio.toggleMusic();
       } else if (choice === 'confirm-yes') {
-        quitLevel(game);
-        playScene.reset();
+        if (playScene.confirmExit) {
+          exitToSplash(now);
+        } else {
+          quitLevel(game);
+          playScene.reset();
+        }
       } else if (choice === 'confirm-no') {
         playScene.confirmQuit = false;
+        playScene.confirmExit = false;
       }
       return;
     }
     if (game.state === GameState.FINAL) {
-      if (finalScene.hit(x, y)) {
+      const choice = finalScene.hit(x, y);
+      if (choice === 'menu') {
         clearAudioTimers();
         audio.stopVoices();
         audio.stopSamples();
         audio.setMusicMode('gameplay', 0);
         game.state = GameState.MENU;
+      } else if (choice === 'exit') {
+        exitToSplash(now);
       }
       return;
     }
@@ -318,6 +355,7 @@ async function boot() {
       instructionsScene.draw(ctx, assets, now);
       if (instructionsScene.update(input, now)) {
         calibrationScene.reset();
+        lastCalibrationPraise = 0;
         game.state = GameState.CALIBRATION;
       }
     } else if (game.state === GameState.CALIBRATION) {
@@ -325,6 +363,10 @@ async function boot() {
       if (calibrationScene.update(input, now) && calibrationScene.result) {
         input.applyCalibration(calibrationScene.result);
         game.state = GameState.MENU;
+      }
+      if (calibrationScene.praise && calibrationScene.praiseCount !== lastCalibrationPraise) {
+        lastCalibrationPraise = calibrationScene.praiseCount;
+        audio.playEffect('correct');
       }
     } else if (game.state === GameState.MENU) {
       levelsMenuScene.draw(ctx, assets, game, cursor);
